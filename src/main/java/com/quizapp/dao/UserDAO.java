@@ -10,7 +10,9 @@ public class UserDAO {
     private static final String INSERT_USER ="INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)";
     private static final String Get_User_By_Id="select * from users where user_id=?";
     private static final String Update_User="update users set name=?,email=?,password=?,role=? where user_id=?";
-    private static final String GET_USER_BY_EMAIL ="SELECT user_id, name, email, password, role FROM users WHERE email = ? AND role = ?";
+    private static final String GET_USER_BY_EMAIL =
+            "SELECT user_id, name, email, password, role FROM users " +
+                    "WHERE LOWER(email) = LOWER(?) AND LOWER(role) = LOWER(?)";
 
     // Register User
     public boolean registerUser(User user) {

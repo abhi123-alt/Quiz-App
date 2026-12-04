@@ -36,7 +36,11 @@
 
              <div class="input-group">
                  <label>Role</label>
-                 <input type="text" name="role" placeholder="Enter the role(Admin/User)" required>
+                 <select name="role" required>
+                     <option value="">Select role</option>
+                     <option value="user">User</option>
+                     <option value="admin">Admin</option>
+                 </select>
              </div>
 
 
