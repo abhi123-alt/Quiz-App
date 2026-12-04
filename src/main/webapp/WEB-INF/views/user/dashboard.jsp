@@ -64,7 +64,9 @@
                     </c:choose>
                 </div>
                 <div class="profile-name">
-                    <strong>${sessionScope.user.name}</strong>
+                    <a href="${pageContext.request.contextPath}/profile">
+                        <strong>${sessionScope.user.name}</strong>
+                    </a>
                     <small>User</small>
                 </div>
             </div>

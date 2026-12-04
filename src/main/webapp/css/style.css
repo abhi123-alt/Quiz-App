@@ -1,4 +1,20 @@
-  html{scroll-behavior:smooth;}
+:root{
+    --indigo-700:#4338ca;
+    --indigo-600:#4f46e5;
+    --indigo-500:#6366f1;
+    --violet-500:#7c6cf6;
+    --ink-900:#1a1a2e;
+    --ink-600:#5b5b6e;
+    --ink-400:#8b8ba0;
+    --bg-lav:#f3f1ff;
+    --bg-lav-2:#eceafd;
+    --white:#ffffff;
+    --green-500:#22c55e;
+    --border:#e6e3fb;
+    --focus-ring:#f59e0b;
+}
+
+html{scroll-behavior:smooth;}
   body{
     margin:0;
     font-family:"Segoe UI", system-ui, -apple-system, sans-serif;
@@ -477,3 +493,440 @@ body.auth-page{
     text-align:center;
     font-size:14px;
 }
+
+  .info-section{
+      padding:60px 8%;
+      animation:fadeIn .4s ease;
+  }
+
+  .info-section h2{
+      text-align:center;
+      color:var(--indigo-700);
+      margin-bottom:30px;
+  }
+
+  @keyframes fadeIn{
+      from{
+          opacity:0;
+          transform:translateY(20px);
+      }
+      to{
+          opacity:1;
+          transform:translateY(0);
+      }
+  }
+
+
+  /* =========================================
+     REDESIGNED FEATURES SECTION
+  ========================================= */
+
+  .redesigned-section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 76px 6%;
+  }
+
+  .section-heading {
+      max-width: 720px;
+      margin: 0 auto 42px;
+      text-align: center;
+  }
+
+  .section-heading .eyebrow {
+      display: inline-block;
+      color: var(--indigo-600);
+      background: #eeedff;
+      border: 1px solid #dedbff;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      margin-bottom: 15px;
+  }
+
+  .section-heading h2 {
+      color: var(--ink-900);
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.15;
+      margin: 0 0 14px;
+      letter-spacing: -1.2px;
+  }
+
+  .section-heading p {
+      color: var(--ink-600);
+      font-size: 16px;
+      line-height: 1.8;
+      margin: 0;
+  }
+
+  .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+  }
+
+  .feature-grid .feature-card,
+  .step-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 27px;
+      box-shadow: 0 8px 28px rgba(48, 42, 120, .055);
+      transition: transform .2s ease,
+      box-shadow .2s ease,
+      border-color .2s ease;
+  }
+
+  .feature-grid .feature-card:hover,
+  .step-card:hover {
+      transform: translateY(-5px);
+      border-color: #c9c4ff;
+      box-shadow: 0 16px 34px rgba(48, 42, 120, .11);
+  }
+
+  .feature-grid .feature-icon,
+  .step-card .feature-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      background: #f0efff;
+      border-radius: 15px;
+      font-size: 25px;
+      margin-bottom: 19px;
+  }
+
+  .feature-grid h3,
+  .step-card h3 {
+      color: var(--ink-900);
+      font-size: 19px;
+      margin: 0 0 10px;
+  }
+
+  .feature-grid p,
+  .step-card p {
+      color: var(--ink-600);
+      font-size: 14px;
+      line-height: 1.75;
+      margin: 0;
+  }
+
+  .card-note {
+      color: var(--indigo-600);
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 18px;
+  }
+
+  /* Features bottom callout */
+
+  .section-callout,
+  .how-it-works-note {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      justify-content: space-between;
+      margin-top: 30px;
+      padding: 24px 28px;
+      border-radius: 18px;
+      background: linear-gradient(110deg, #f0efff, #f8f7ff);
+      border: 1px solid #e2dfff;
+  }
+
+  .section-callout strong,
+  .how-it-works-note strong {
+      color: var(--ink-900);
+      font-size: 17px;
+  }
+
+  .section-callout p,
+  .how-it-works-note p {
+      color: var(--ink-600);
+      margin: 6px 0 0;
+      line-height: 1.65;
+      font-size: 14px;
+  }
+
+  /* =========================================
+     HOW IT WORKS SECTION
+  ========================================= */
+
+  .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 17px;
+  }
+
+  .step-card {
+      padding: 25px 22px;
+  }
+
+  .step-number {
+      position: absolute;
+      right: 20px;
+      top: 18px;
+      color: #d7d4fa;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -1px;
+  }
+
+  .how-it-works-note {
+      justify-content: flex-start;
+      margin-top: 28px;
+  }
+
+  .note-icon {
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      border-radius: 13px;
+      font-size: 22px;
+  }
+
+  .center-action {
+      text-align: center;
+      margin-top: 28px;
+  }
+
+  /* =========================================
+     PRICING SECTION
+  ========================================= */
+
+  .pricing-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      gap: 24px;
+      align-items: stretch;
+      max-width: 950px;
+      margin: 0 auto;
+  }
+
+  .pricing-card,
+  .pricing-aside {
+      border-radius: 24px;
+      padding: 32px;
+  }
+
+  .pricing-card {
+      background: #fff;
+      border: 2px solid #c9c4ff;
+      box-shadow: 0 18px 48px rgba(67, 56, 202, .10);
+  }
+
+  .pricing-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+  }
+
+  .pricing-label {
+      color: var(--indigo-600);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+  }
+
+  .pricing-icon,
+  .aside-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: #f0efff;
+      font-size: 23px;
+  }
+
+  .pricing-card h3 {
+      color: var(--ink-900);
+      font-size: 24px;
+      margin: 19px 0 4px;
+  }
+
+  .price {
+      color: var(--indigo-700);
+      font-size: 48px;
+      line-height: 1.2;
+      font-weight: 850;
+      letter-spacing: -2px;
+  }
+
+  .price span {
+      color: var(--ink-400);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0;
+  }
+
+  .pricing-description {
+      color: var(--ink-600);
+      line-height: 1.7;
+      font-size: 14px;
+  }
+
+  .pricing-button {
+      display: block;
+      text-align: center;
+      margin: 22px 0 27px;
+      padding: 14px;
+  }
+
+  .included-title {
+      color: var(--ink-900);
+      font-weight: 800;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+  }
+
+  .included-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0;
+      display: grid;
+      gap: 12px;
+      color: var(--ink-600);
+      font-size: 14px;
+  }
+
+  .included-list li::first-letter {
+      color: #16a34a;
+      font-weight: 900;
+  }
+
+  /* Pricing information panel */
+
+  .pricing-aside {
+      background: linear-gradient(145deg, #29245f, #4f46e5);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+  }
+
+  .pricing-aside .aside-icon {
+      background: rgba(255, 255, 255, .14);
+  }
+
+  .pricing-aside h3 {
+      font-size: 25px;
+      line-height: 1.25;
+      margin: 22px 0 10px;
+  }
+
+  .pricing-aside p {
+      color: #e4e2ff;
+      font-size: 14px;
+      line-height: 1.8;
+  }
+
+  .pricing-points {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+      padding: 18px 0;
+      border-top: 1px solid rgba(255, 255, 255, .2);
+      border-bottom: 1px solid rgba(255, 255, 255, .2);
+  }
+
+  .pricing-points div {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+  }
+
+  .pricing-points strong {
+      font-size: 23px;
+  }
+
+  .pricing-points span,
+  .pricing-aside small {
+      color: #d7d4fa;
+      font-size: 11px;
+  }
+
+  /* Pricing FAQ */
+
+  .pricing-faq {
+      max-width: 950px;
+      margin: 45px auto 0;
+  }
+
+  .pricing-faq h3 {
+      color: var(--ink-900);
+      font-size: 22px;
+      margin-bottom: 15px;
+  }
+
+  .pricing-faq details {
+      border-bottom: 1px solid var(--border);
+      padding: 17px 2px;
+  }
+
+  .pricing-faq summary {
+      color: var(--ink-900);
+      font-weight: 700;
+      cursor: pointer;
+  }
+
+  .pricing-faq details p {
+      color: var(--ink-600);
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 12px 0 0;
+  }
+
+  /* =========================================
+     RESPONSIVE DESIGN
+  ========================================= */
+
+  @media (max-width: 900px) {
+
+      .feature-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .steps-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+  }
+
+  @media (max-width: 620px) {
+
+      .redesigned-section {
+          padding: 48px 5%;
+      }
+
+      .feature-grid,
+      .steps-grid,
+      .pricing-wrap {
+          grid-template-columns: 1fr;
+      }
+
+      .section-callout {
+          align-items: flex-start;
+          flex-direction: column;
+      }
+
+      .pricing-card,
+      .pricing-aside {
+          padding: 25px;
+      }
+
+      .section-heading {
+          margin-bottom: 30px;
+      }
+
+  }

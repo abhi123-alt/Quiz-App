@@ -130,6 +130,33 @@
             box-shadow: 0 4px 18px rgba(0,0,0,0.05);
         }
 
+        .stat-card-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            border: 1px solid transparent;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .stat-card-link:hover {
+            transform: translateY(-2px);
+            border-color: #4f46e5;
+            box-shadow: 0 8px 22px rgba(79, 70, 229, 0.12);
+        }
+
+        .stat-action-hint {
+            margin-top: 8px;
+            color: #4f46e5;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
         .stat-title {
             color: #6b7280;
             font-size: 13px;
@@ -247,6 +274,10 @@
                 grid-template-columns: 1fr;
             }
 
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
         }
 
         @media (max-width: 700px) {
@@ -308,6 +339,14 @@
         Create Quiz
     </a>
 
+    <a href="${pageContext.request.contextPath}/admin/users" class="nav-link">
+        Users
+    </a>
+
+    <a href="${pageContext.request.contextPath}/admin/quiz-results" class="nav-link">
+        Quiz Max Results
+    </a>
+
     <div class="nav-title" style="margin-top:25px;">
         Account
     </div>
@@ -340,7 +379,7 @@
          STATISTICS
          ===================================================== -->
     <div class="stats">
-        <div class="stat-card">
+        <a href="${pageContext.request.contextPath}/admin/quiz-results" class="stat-card stat-card-link">
             <div class="stat-title">
                 Total Quizzes
             </div>
@@ -352,7 +391,8 @@
             <div class="stat-description">
                 Quizzes available in the system
             </div>
-        </div>
+            <div class="stat-action-hint">View quiz-wise max results &rarr;</div>
+        </a>
 
         <div class="stat-card">
             <div class="stat-title">
@@ -374,11 +414,12 @@
             <div class="stat-description"> Quiz attempts submitted </div>
         </div>
 
-        <div class="stat-card">
+        <a href="${pageContext.request.contextPath}/admin/users" class="stat-card stat-card-link">
             <div class="stat-title"> Total Users</div>
             <div class="stat-value"> ${totalUsers != null ? totalUsers : 0} </div>
             <div class="stat-description"> Registered users </div>
-        </div>
+            <div class="stat-action-hint">View users &amp; performance &rarr;</div>
+        </a>
     </div>
 
     <!-- =====================================================
@@ -448,6 +489,43 @@
     </div>
 
     <!-- =====================================================
+         RESULTS & PERFORMANCE
+         ===================================================== -->
+
+    <div class="section">
+        <div class="section-title">
+            <h2>Results &amp; Performance</h2>
+            <p>
+                Inspect user performance by Gmail and quiz-wise maximum results.
+            </p>
+        </div>
+
+        <div class="reports-grid">
+            <div class="management-card">
+                <h3>Users &amp; Performance</h3>
+                <p>
+                    Click to view all registered users by their Gmail and inspect
+                    every quiz attempt and score.
+                </p>
+                <a href="${pageContext.request.contextPath}/admin/users" class="card-button">
+                    Users
+                </a>
+            </div>
+
+            <div class="management-card">
+                <h3>Quiz-Wise Maximum Results</h3>
+                <p>
+                    View every quiz along with its maximum score and the highest
+                    scoring user for each quiz.
+                </p>
+                <a href="${pageContext.request.contextPath}/admin/quiz-results" class="card-button">
+                    View Quiz Max Results
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
          QUICK ACTIONS
          ===================================================== -->
 
@@ -466,6 +544,14 @@
 
             <a href="${pageContext.request.contextPath}/admin/quizzes?action=list" class="quick-action">
                 View All Quizzes
+            </a>
+
+            <a href="${pageContext.request.contextPath}/admin/users" class="quick-action">
+                Users Performance
+            </a>
+
+            <a href="${pageContext.request.contextPath}/admin/quiz-results" class="quick-action">
+                Quiz Max Results
             </a>
 
             <a href="${pageContext.request.contextPath}/logout" class="quick-action">
