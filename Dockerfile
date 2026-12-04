@@ -13,7 +13,7 @@ RUN mvn clean package -DskipTests
 FROM tomcat:11.0-jdk21-temurin
 
 COPY --from=build /app/target/online-quiz-app.war \
-/usr/local/tomcat/webapps/ROOT.war
+    /usr/local/tomcat/webapps/ROOT.war
 
 COPY start.sh /start.sh
 
