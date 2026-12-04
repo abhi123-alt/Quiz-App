@@ -47,9 +47,8 @@
             </div>
 
              <div class="input-group">
-                 <label>Role</label>
-                 <input type="hidden" name="role" value="user">
-                 <input type="text" value="User" readonly>
+                     <label>Role</label>
+                     <input type="text" id="role" name="role" placeholder="Enter the role(Admin/User)" required>
              </div>
 
 
