@@ -6,14 +6,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz History</title>
+    <title>Quiz History | StudyTrack</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/history.css">
 </head>
 <body>
 <div class="page-container">
     <!-- ================= SIDEBAR ================= -->
     <aside class="sidebar">
-        <div class="logo"> QuizApp </div>
+        <div class="logo"> StudyTrack </div>
         <nav>
             <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
             <a href="${pageContext.request.contextPath}/quizzes">Take Quiz</a>

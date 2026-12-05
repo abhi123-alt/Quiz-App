@@ -94,7 +94,7 @@
 </head>
 <body>
 <div class="sidebar">
-    <div class="logo">Online<span>Quiz</span></div>
+    <div class="logo">Study<span>Track</span></div>
     <div class="nav-title">Administration</div>
     <a href="${pageContext.request.contextPath}/admin/dashboard" class="nav-link">Dashboard</a>
     <a href="${pageContext.request.contextPath}/admin/quizzes?action=list" class="nav-link">Manage Quizzes</a>
@@ -116,21 +116,22 @@
     </div>
 
     <c:if test="${not empty error}">
-        <div class="alert-error">${error}</div>
+        <div class="alert-error"><c:out value="${error}"/></div>
     </c:if>
 
     <c:if test="${not empty success}">
         <div class="alert-success">
-            <div><strong>${success}</strong></div>
+            <div><strong><c:out value="${success}"/></strong></div>
             <c:if test="${not empty createdAdminEmail}">
                 <div class="cred-box" id="credText">
-                    Email: <c:out value="${createdAdminEmail}"/><br>
-                    Password: <c:out value="${createdAdminPassword}"/><br>
+                    Email: <span id="credEmail"><c:out value="${createdAdminEmail}"/></span><br>
+                    Password: <span id="credPassword"><c:out value="${createdAdminPassword}"/></span><br>
                     Scope: <c:out value="${createdAdminDepartment}"/><br>
                     Login URL: ${pageContext.request.contextPath}/admin/login
                 </div>
                 <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-warn" onclick="copyCredentials()">Copy Credentials</button>
+                    <button type="button" class="btn btn-warn" onclick="copyCreatedPassword()">Copy Password Only</button>
+                    <button type="button" class="btn btn-warn" onclick="copyCredentials()">Copy All Credentials</button>
                     <a class="btn btn-primary"
                        href="mailto:${createdAdminEmail}?subject=Your%20StudyTrack%20Admin%20Credentials&body=Email:%20${createdAdminEmail}%0APassword:%20${createdAdminPassword}%0AScope:%20${createdAdminDepartment}">
                         Open Email Draft
@@ -142,25 +143,28 @@
 
     <div class="card">
         <h3 style="margin-top:0;">Create New Semi-Admin</h3>
-        <form method="post" action="${pageContext.request.contextPath}/admin/admins">
+        <form method="post" action="${pageContext.request.contextPath}/admin/admins" autocomplete="off">
             <input type="hidden" name="action" value="create">
             <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
             <div class="grid-2">
                 <div class="field">
                     <label for="name">Full Name</label>
-                    <input type="text" id="name" name="name" placeholder="e.g. Alex Johnson" required>
+                    <input type="text" id="name" name="name" placeholder="e.g. Alex Johnson" autocomplete="off" required>
                 </div>
                 <div class="field">
                     <label for="email">Login Email</label>
-                    <input type="email" id="email" name="email" placeholder="semiadmin@example.com" required>
+                    <input type="email" id="email" name="email" placeholder="semiadmin@example.com" autocomplete="off" required>
                 </div>
                 <div class="field">
-                    <label for="password">Assigned Password (min 6 chars)</label>
-                    <input type="password" id="password" name="password" placeholder="Create login password" minlength="6" required>
+                    <label for="password">Assigned Password (6-72 chars)</label>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                        <input type="password" id="password" name="password" placeholder="Create login password" minlength="6" maxlength="72" autocomplete="new-password" style="flex:1;" required>
+                        <button type="button" class="btn btn-warn" onclick="toggleInputVisibility('password', this)" aria-label="Show password">Show</button>
+                    </div>
                 </div>
                 <div class="field">
                     <label for="department">Assigned Scope (Optional)</label>
-                    <input type="text" id="department" name="department" placeholder="e.g. Java &amp; Web Quizzes">
+                    <input type="text" id="department" name="department" placeholder="e.g. Java &amp; Web Quizzes" autocomplete="off">
                 </div>
             </div>
             <div class="perms-row">
@@ -259,11 +263,12 @@
                         <td>
                             <c:if test="${not adm.superAdmin}">
                                 <div class="actions-stack">
-                                    <form method="post" action="${pageContext.request.contextPath}/admin/admins" style="display:flex;gap:6px;align-items:center;">
+                                    <form method="post" action="${pageContext.request.contextPath}/admin/admins" autocomplete="off" style="display:flex;gap:6px;align-items:center;">
                                         <input type="hidden" name="action" value="reset_password">
                                         <input type="hidden" name="admin_id" value="${adm.userId}">
                                         <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
-                                        <input type="password" name="new_password" class="inline-input" placeholder="New password" minlength="6" required>
+                                        <input type="password" id="reset_pwd_${adm.userId}" name="new_password" class="inline-input" placeholder="New password" minlength="6" maxlength="72" autocomplete="new-password" required>
+                                        <button type="button" class="btn btn-warn" onclick="toggleInputVisibility('reset_pwd_${adm.userId}', this)">Show</button>
                                         <button type="submit" class="btn btn-warn">Reset</button>
                                     </form>
                                     <form method="post" action="${pageContext.request.contextPath}/admin/admins">
@@ -291,6 +296,27 @@ function copyCredentials() {
     var el = document.getElementById("credText");
     if (el) {
         navigator.clipboard.writeText(el.innerText);
+    }
+}
+
+function copyCreatedPassword() {
+    var el = document.getElementById("credPassword");
+    if (el) {
+        navigator.clipboard.writeText(el.textContent);
+    }
+}
+
+function toggleInputVisibility(inputId, btn) {
+    var input = document.getElementById(inputId);
+    if (!input) {
+        return;
+    }
+    if (input.type === "password") {
+        input.type = "text";
+        if (btn) { btn.textContent = "Hide"; }
+    } else {
+        input.type = "password";
+        if (btn) { btn.textContent = "Show"; }
     }
 }
 </script>

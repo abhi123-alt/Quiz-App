@@ -37,15 +37,11 @@ public class AdminDashBoardServlet extends HttpServlet {
             response.sendError(HttpServletResponse.SC_NOT_FOUND,"User not found");
             return;
         }
-        int totalQuizzes = dashboardService.getTotalQuizzes();
-        int totalQuestions = dashboardService.getTotalQuestions();
-        int totalAttempts = dashboardService.getTotalAttempts();
-        int totalUsers = dashboardService.getTotalUsers();
-
-        request.setAttribute("totalQuizzes", totalQuizzes);
-        request.setAttribute("totalQuestions", totalQuestions);
-        request.setAttribute("totalAttempts", totalAttempts);
-        request.setAttribute("totalUsers", totalUsers);
+        int[] counts = dashboardService.getDashboardCounts();
+        request.setAttribute("totalQuizzes", counts[0]);
+        request.setAttribute("totalQuestions", counts[1]);
+        request.setAttribute("totalAttempts", counts[2]);
+        request.setAttribute("totalUsers", counts[3]);
 
         request.setAttribute("user",user);
 

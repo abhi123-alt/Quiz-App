@@ -24,7 +24,7 @@ public class AdminLoginServlet extends HttpServlet {
         HttpSession session = request.getSession(false);
         if (session != null && session.getAttribute("userId") != null) {
             String role = (String) session.getAttribute("role");
-            if (role != null && ("Admin".equalsIgnoreCase(role) || "super_admin".equalsIgnoreCase(role))) {
+            if (role != null && ("Admin".equalsIgnoreCase(role.trim()) || "super_admin".equalsIgnoreCase(role.trim()))) {
                 response.sendRedirect(request.getContextPath() + "/admin/dashboard");
                 return;
             }
@@ -45,6 +45,7 @@ public class AdminLoginServlet extends HttpServlet {
         String clientIp = RequestRateLimiter.extractClientIp(request);
 
         if (LoginRateLimiter.isBlocked(clientIp, email)) {
+            request.setAttribute("attemptedEmail", email != null ? email.trim() : "");
             request.setAttribute("error", "Too many failed login attempts. Please wait 1 minute and try again.");
             request.getRequestDispatcher("/WEB-INF/views/auth/admin-login.jsp").forward(request, response);
             return;
@@ -52,6 +53,7 @@ public class AdminLoginServlet extends HttpServlet {
 
         if (password != null && password.length() > 72) {
             LoginRateLimiter.recordFailure(clientIp, email);
+            request.setAttribute("attemptedEmail", email != null ? email.trim() : "");
             request.setAttribute("error", "Invalid admin email/password, or account access has been revoked.");
             request.getRequestDispatcher("/WEB-INF/views/auth/admin-login.jsp").forward(request, response);
             return;
@@ -75,6 +77,7 @@ public class AdminLoginServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/admin/dashboard");
         } else {
             LoginRateLimiter.recordFailure(clientIp, email);
+            request.setAttribute("attemptedEmail", email != null ? email.trim() : "");
             request.setAttribute("error", "Invalid admin email/password, or account access has been revoked.");
             request.getRequestDispatcher("/WEB-INF/views/auth/admin-login.jsp").forward(request, response);
         }

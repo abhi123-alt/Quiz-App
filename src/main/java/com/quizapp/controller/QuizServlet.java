@@ -1,8 +1,12 @@
 package com.quizapp.controller;
 
 import com.quizapp.model.Attempt;
+import com.quizapp.model.Option;
+import com.quizapp.model.Question;
 import com.quizapp.model.Quiz;
 import com.quizapp.service.AttemptService;
+import com.quizapp.service.OptionService;
+import com.quizapp.service.QuestionService;
 import com.quizapp.service.QuizService;
 
 import jakarta.servlet.ServletException;
@@ -10,14 +14,14 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import com.quizapp.model.Question;
-import com.quizapp.model.Option;
-import com.quizapp.service.QuestionService;
-import com.quizapp.service.OptionService;
+import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @WebServlet("/quizzes")
 public class QuizServlet extends HttpServlet {
@@ -155,34 +159,36 @@ public class QuizServlet extends HttpServlet {
                 response.sendError( HttpServletResponse.SC_NOT_FOUND,"Quiz not found");
                 return;
             }
-            // GET QUESTIONS
-            List<Question> questions = questionService.getQuestionsByQuizId(quiz_id);
-            // CHECK QUESTIONS
-            if (questions == null || questions.isEmpty()) {
-                request.setAttribute("error","This quiz does not have any questions yet.");
+            // GET QUESTIONS (cached)
+            List<Question> cachedQuestions = questionService.getQuestionsByQuizId(quiz_id);
+            if (cachedQuestions == null || cachedQuestions.isEmpty()) {
+                request.setAttribute("error", "This quiz does not have any questions yet.");
                 request.setAttribute("quiz", quiz);
                 request.getRequestDispatcher("/WEB-INF/views/user/take-quiz.jsp").forward(request, response);
                 return;
             }
-            /*
-             * GET OPTIONS FOR EACH QUESTION
-             *
-             * Options are stored in a separate table,
-             * so we need to load them separately and
-             * put them inside the Question object.
-             */
-            for (Question question : questions) {
-                List<Option> options = optionService.getOptionsByQuestionId(question.getQuestion_id());
-                question.setOptions(options);
+
+            // Load all options for the quiz in a single cached lookup (no N+1 queries)
+            Map<Integer, List<Option>> optionsByQuestion = optionService.getOptionsGroupedByQuestionForQuiz(quiz_id);
+            List<Question> questionsForView = new ArrayList<>(cachedQuestions.size());
+            for (Question q : cachedQuestions) {
+                Question copy = new Question();
+                copy.setQuestion_id(q.getQuestion_id());
+                copy.setQuiz_id(q.getQuiz_id());
+                copy.setQuestion_text(q.getQuestion_text());
+                copy.setOptions(optionsByQuestion.getOrDefault(q.getQuestion_id(), Collections.emptyList()));
+                questionsForView.add(copy);
             }
 
-            // SEND QUIZ TO JSP
+            HttpSession session = request.getSession(false);
+            Object attemptId = session != null ? session.getAttribute("attemptId_" + quiz_id) : null;
+            if (attemptId == null && session != null) {
+                attemptId = session.getAttribute("attemptId");
+            }
+            request.setAttribute("attemptId", attemptId);
             request.setAttribute("quiz", quiz);
+            request.setAttribute("questions", questionsForView);
 
-            // SEND QUESTIONS + OPTIONS TO JSP
-            request.setAttribute("questions", questions);
-
-            // OPEN ACTUAL QUIZ PAGE
             request.getRequestDispatcher("/WEB-INF/views/user/quiz.jsp").forward(request, response);
         } catch (NumberFormatException e) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST,"Invalid quiz_id");
@@ -222,14 +228,30 @@ public class QuizServlet extends HttpServlet {
 
         int userId = (Integer) session.getAttribute("userId");
 
-        // GET ATTEMPT ID
-        Object attemptObject = session.getAttribute("attemptId");
-        if (attemptObject == null) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST,"Quiz attempt not found");
+        // GET ATTEMPT ID (supports multiple concurrent quizzes per user)
+        int attemptId = -1;
+        String attemptParam = request.getParameter("attempt_id");
+        if (attemptParam != null && !attemptParam.trim().isEmpty()) {
+            try {
+                attemptId = Integer.parseInt(attemptParam.trim());
+            } catch (NumberFormatException ignored) {
+                attemptId = -1;
+            }
+        }
+        if (attemptId <= 0) {
+            Object attemptObject = session.getAttribute("attemptId_" + quiz_id);
+            if (attemptObject == null) {
+                attemptObject = session.getAttribute("attemptId");
+            }
+            if (attemptObject instanceof Integer) {
+                attemptId = (Integer) attemptObject;
+            }
+        }
+        if (attemptId <= 0) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Quiz attempt not found");
             return;
         }
 
-        int attemptId = (Integer) attemptObject;
         Attempt existingAttempt = attemptService.getAttemptById(attemptId);
         if (existingAttempt == null
                 || existingAttempt.getUser_id() != userId
@@ -239,12 +261,13 @@ public class QuizServlet extends HttpServlet {
             return;
         }
 
-        // GET QUESTIONS
+        // GET QUESTIONS & OPTIONS (cached batch lookup, O(1) per question)
         List<Question> questions = questionService.getQuestionsByQuizId(quiz_id);
         if (questions == null || questions.isEmpty()) {
-            response.sendError( HttpServletResponse.SC_BAD_REQUEST,"Quiz has no questions");
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Quiz has no questions");
             return;
         }
+        Map<Integer, Option> optionsById = optionService.getOptionsMapByQuizId(quiz_id);
 
         // CALCULATE SCORE (verify selected option belongs to the current question)
         int correctAnswers = 0;
@@ -261,7 +284,7 @@ public class QuizServlet extends HttpServlet {
                 continue;
             }
 
-            Option selectedOptionObject = optionService.getOptionById(selectedOptionId);
+            Option selectedOptionObject = optionsById.get(selectedOptionId);
             if (selectedOptionObject != null
                     && selectedOptionObject.getQuestion_id() == question.getQuestion_id()
                     && selectedOptionObject.isIs_correct()) {
@@ -279,10 +302,14 @@ public class QuizServlet extends HttpServlet {
 
         boolean updated = attemptService.updateAttempt(attempt);
         if (!updated) {
-            response.sendError( HttpServletResponse.SC_INTERNAL_SERVER_ERROR,"Unable to save quiz result");
+            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Unable to save quiz result");
             return;
         }
-        session.removeAttribute("attemptId");
+        session.removeAttribute("attemptId_" + quiz_id);
+        Object legacyAttemptId = session.getAttribute("attemptId");
+        if (legacyAttemptId instanceof Integer && ((Integer) legacyAttemptId) == attemptId) {
+            session.removeAttribute("attemptId");
+        }
 
         // CALCULATE WRONG ANSWERS
         int wrongAnswers = totalQuestions - correctAnswers;

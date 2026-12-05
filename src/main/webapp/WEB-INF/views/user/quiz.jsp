@@ -88,6 +88,7 @@
    <form method="post" action="${pageContext.request.contextPath}/quizzes">
        <input type="hidden" name="action" value="submit">
        <input type="hidden" name="quiz_id" value="${quiz.quiz_id}">
+       <input type="hidden" name="attempt_id" value="${attemptId}">
        <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
        <c:forEach var="question" items="${questions}" varStatus="status">
            <div class="question-card">

@@ -107,7 +107,7 @@
 <body>
 
 <div class="sidebar">
-    <div class="logo">Online<span>Quiz</span></div>
+    <div class="logo">Study<span>Track</span></div>
     <div class="nav-title">Administration</div>
     <a href="${pageContext.request.contextPath}/admin/dashboard" class="nav-link">Dashboard</a>
     <c:if test="${user.superAdmin || user.canManageQuizzes}">

@@ -321,7 +321,7 @@
 
 <div class="sidebar">
     <div class="logo">
-        Online<span>Quiz</span>
+        Study<span>Track</span>
     </div>
 
     <div class="nav-title">

@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuizApp | Dashboard</title>
+    <title>StudyTrack | Dashboard</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboard.css">
 </head>
 <body>
@@ -13,8 +13,8 @@
     <!-- ==============================SIDEBAR=============================== -->
     <aside class="sidebar" id="sidebar">
         <div class="logo">
-            <div class="logo-icon">Q</div>
-            <span>QuizApp</span>
+            <div class="logo-icon">S</div>
+            <span>StudyTrack</span>
         </div>
         <nav class="navigation">
             <a href="${pageContext.request.contextPath}/dashboard"class="nav-link active">

@@ -57,8 +57,8 @@ public class AdminManagementServlet extends HttpServlet {
             request.setAttribute("error", "Name and email are required.");
             return;
         }
-        if (password == null || password.length() < 6) {
-            request.setAttribute("error", "Password must be at least 6 characters.");
+        if (password == null || password.length() < 6 || password.length() > 72) {
+            request.setAttribute("error", "Password must be between 6 and 72 characters.");
             return;
         }
 
@@ -104,12 +104,21 @@ public class AdminManagementServlet extends HttpServlet {
     private void handleResetPassword(HttpServletRequest request) {
         int adminId = parseId(request.getParameter("admin_id"));
         String newPassword = request.getParameter("new_password");
-        if (adminId <= 0 || newPassword == null || newPassword.length() < 6) {
-            request.setAttribute("error", "Valid admin ID and a password of at least 6 characters are required.");
+        if (adminId <= 0 || newPassword == null || newPassword.length() < 6 || newPassword.length() > 72) {
+            request.setAttribute("error", "Valid admin ID and a password between 6 and 72 characters are required.");
             return;
         }
         if (userService.resetAdminPassword(adminId, newPassword)) {
-            request.setAttribute("success", "Password updated for Semi-Admin.");
+            User updated = userService.getUserById(adminId);
+            request.setAttribute("success", "Password updated for Semi-Admin. Share these login credentials:");
+            if (updated != null) {
+                request.setAttribute("createdAdminEmail", updated.getEmail());
+                request.setAttribute("createdAdminPassword", newPassword);
+                request.setAttribute("createdAdminDepartment",
+                        updated.getDepartment() != null && !updated.getDepartment().trim().isEmpty()
+                                ? updated.getDepartment().trim()
+                                : "General");
+            }
         } else {
             request.setAttribute("error", "Could not reset password.");
         }

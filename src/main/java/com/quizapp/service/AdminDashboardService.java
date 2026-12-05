@@ -15,6 +15,10 @@ public class AdminDashboardService {
         dashboardDAO = new AdminDashboardDAO();
     }
 
+    public int[] getDashboardCounts() {
+        return dashboardDAO.getDashboardCounts();
+    }
+
     public int getTotalQuizzes() {
         return dashboardDAO.getTotalQuizzes();
     }

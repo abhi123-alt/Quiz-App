@@ -2,6 +2,7 @@ package com.quizapp.service;
 
 import com.quizapp.dao.QuizDAO;
 import com.quizapp.model.Quiz;
+import com.quizapp.util.QuizContentCache;
 
 import java.util.List;
 
@@ -14,11 +15,11 @@ public class QuizService {
     }
 
     public List<Quiz> getAllQuizzes() {
-        return quizDAO.getAllQuizzes();
+        return QuizContentCache.getOrLoadAllQuizzes(quizDAO::getAllQuizzes);
     }
 
     public Quiz getQuizById(int quiz_id) {
-        return quizDAO.getQuizById(quiz_id);
+        return QuizContentCache.getOrLoadQuiz(quiz_id, () -> quizDAO.getQuizById(quiz_id));
     }
 
     public List<Quiz> getQuizzesByCreatedBy(int created_by) {

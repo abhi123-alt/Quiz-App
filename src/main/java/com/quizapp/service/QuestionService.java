@@ -2,6 +2,7 @@ package com.quizapp.service;
 
 import com.quizapp.dao.QuestionDAO;
 import com.quizapp.model.Question;
+import com.quizapp.util.QuizContentCache;
 
 import java.util.List;
 
@@ -18,7 +19,7 @@ public class QuestionService {
 
     // Get all questions of a particular quiz
     public List<Question> getQuestionsByQuizId(int quizId) {
-        return questionDAO.getQuestionsByQuizId(quizId);
+        return QuizContentCache.getOrLoadQuestions(quizId, () -> questionDAO.getQuestionsByQuizId(quizId));
     }
 
     // Add a new question

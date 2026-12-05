@@ -5,16 +5,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Per-IP rate limiter and client IP helper to protect public endpoints from bot floods and spam.
+ * Per-IP rate limiter and client IP helper tuned to handle classroom/campus NAT traffic
+ * (hundreds of concurrent students) while still blocking automated bot floods and spam.
  */
 public final class RequestRateLimiter {
 
-    private static final int GENERAL_MAX_PER_MIN = 120;
+    private static final int GENERAL_MAX_PER_MIN = 1500;
     private static final long GENERAL_WINDOW_MS = 60_000L;
 
-    private static final int REGISTER_MAX_PER_10_MIN = 5;
+    private static final int REGISTER_MAX_PER_10_MIN = 120;
     private static final long REGISTER_WINDOW_MS = 10 * 60_000L;
 
+    private static final int PRUNE_THRESHOLD = 2000;
     private static final ConcurrentHashMap<String, WindowCounter> COUNTERS = new ConcurrentHashMap<>();
 
     private RequestRateLimiter() {
@@ -23,6 +25,7 @@ public final class RequestRateLimiter {
     private static final class WindowCounter {
         int count;
         long windowStartMs;
+        long windowMs;
     }
 
     public static String extractClientIp(HttpServletRequest request) {
@@ -50,9 +53,13 @@ public final class RequestRateLimiter {
 
     private static boolean allow(String key, int maxRequests, long windowMs) {
         long now = System.currentTimeMillis();
+        if (COUNTERS.size() > PRUNE_THRESHOLD) {
+            COUNTERS.entrySet().removeIf(e -> now - e.getValue().windowStartMs > e.getValue().windowMs);
+        }
         WindowCounter counter = COUNTERS.computeIfAbsent(key, k -> {
             WindowCounter c = new WindowCounter();
             c.windowStartMs = now;
+            c.windowMs = windowMs;
             return c;
         });
         synchronized (counter) {

@@ -2,6 +2,7 @@ package com.quizapp.dao;
 
 import com.quizapp.model.Quiz;
 import com.quizapp.util.DBConnection;
+import com.quizapp.util.QuizContentCache;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -137,6 +138,7 @@ public class QuizDAO {
                     if (keys.next()) {
                         int quiz_id = keys.getInt(1);
                         quiz.setQuiz_id(quiz_id);
+                        QuizContentCache.invalidateAll();
                         return true;
                     }
                 }
@@ -160,7 +162,9 @@ public class QuizDAO {
              PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, quiz_id);
             int rows = ps.executeUpdate();
-
+            if (rows > 0) {
+                QuizContentCache.invalidateAll();
+            }
             return rows > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -188,7 +192,11 @@ public class QuizDAO {
             statement.setString(4, quiz.getDifficulty());
             statement.setInt(5, quiz.getTime_limit());
             statement.setInt(6, quiz.getQuiz_id());
-            return statement.executeUpdate() > 0;
+            boolean updated = statement.executeUpdate() > 0;
+            if (updated) {
+                QuizContentCache.invalidateAll();
+            }
+            return updated;
 
         } catch (SQLException e) {
             e.printStackTrace();

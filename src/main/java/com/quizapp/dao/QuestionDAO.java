@@ -3,6 +3,7 @@ package com.quizapp.dao;
 import com.quizapp.model.Option;
 import com.quizapp.model.Question;
 import com.quizapp.util.DBConnection;
+import com.quizapp.util.QuizContentCache;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,6 +79,7 @@ public class QuestionDAO {
             }
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) {
+                    QuizContentCache.invalidateAll();
                     return rs.getInt(1);
                 }
             }
@@ -99,7 +101,11 @@ public class QuestionDAO {
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1,question.getQuestion_text());
             statement.setInt(2,question.getQuestion_id());
-            return statement.executeUpdate() > 0;
+            boolean updated = statement.executeUpdate() > 0;
+            if (updated) {
+                QuizContentCache.invalidateAll();
+            }
+            return updated;
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -127,6 +133,9 @@ public class QuestionDAO {
                     ps3.setInt(1, question_id);
                     int rows = ps3.executeUpdate();
                     connection.commit();
+                    if (rows > 0) {
+                        QuizContentCache.invalidateAll();
+                    }
                     return rows > 0;
                 }
             } catch (SQLException e) {
@@ -189,6 +198,7 @@ public class QuestionDAO {
              PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, quiz_id);
             ps.executeUpdate();
+            QuizContentCache.invalidateAll();
             return true;
 
         } catch (SQLException e) {

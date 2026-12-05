@@ -348,18 +348,26 @@ body.auth-page{
 }
 /* Main wrapper */
 .auth-container{
+    box-sizing:border-box;
     width:100%;
-    max-width:400px;
-    padding:15px;
+    max-width:420px;
+    padding:16px;
 }
 /* Card */
 .auth-card{
+    box-sizing:border-box;
+    width:100%;
     background:white;
-    padding:30px;
+    padding:34px 32px;
     border-radius:18px;
     box-shadow:
     0 20px 45px rgba(0,0,0,.25);
     animation:authAnimation .5s ease;
+}
+.auth-card *,
+.auth-card *::before,
+.auth-card *::after{
+    box-sizing:border-box;
 }
 @keyframes authAnimation{
     from{
@@ -373,50 +381,62 @@ body.auth-page{
 }
 /* Logo */
 .auth-logo{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
     text-align:center;
-    font-size:24px;
+    font-size:23px;
     font-weight:700;
     color:#4f46e5;
-    margin-bottom:15px;
+    margin:0 0 12px 0;
+    line-height:1.2;
 }
 
 /* Heading */
 .auth-card h2{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
     text-align:center;
     color:#4338ca;
     font-size:26px;
-    margin:10px 0;
+    margin:0 0 6px 0;
+    line-height:1.25;
 }
 .auth-subtitle{
     text-align:center;
-    color:#777;
+    color:#6b7280;
     font-size:14px;
-    margin-bottom:20px;
+    margin:0 0 22px 0;
 }
 
 /* Form */
 .auth-card form{
     display:flex;
     flex-direction:column;
-    gap:10px;
+    gap:12px;
 }
 
 /* Inputs */
 .input-group{
     display:flex;
     flex-direction:column;
+    width:100%;
 }
 
 .input-group label{
     font-size:14px;
-    color:#555;
-    margin-bottom:5px;
+    font-weight:500;
+    color:#4b5563;
+    margin-bottom:6px;
 }
 
 .input-group input{
     width:100%;
-    padding:11px;
-    border:1px solid #ddd;
+    padding:11px 13px;
+    border:1px solid #d1d5db;
     border-radius:9px;
     font-size:14px;
 }
@@ -431,10 +451,12 @@ body.auth-page{
 
 .password-box{
     position:relative;
+    width:100%;
 }
 
 .password-box input{
     width:100%;
+    padding-right:40px;
 }
 
 .toggle-password{
@@ -447,7 +469,8 @@ body.auth-page{
 
 /* Button */
 .auth-btn{
-    margin-top:10px;
+    width:100%;
+    margin-top:8px;
     padding:13px;
     border:none;
     border-radius:10px;

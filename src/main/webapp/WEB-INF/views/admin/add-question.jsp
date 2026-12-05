@@ -77,18 +77,26 @@
 
         .actions {
             display: flex;
+            align-items: center;
             gap: 10px;
+            flex-wrap: wrap;
             margin-top: 25px;
         }
 
-        button,finish,
+        button,
+        .finish,
         .back {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             border: none;
             padding: 11px 18px;
             border-radius: 7px;
             cursor: pointer;
             text-decoration: none;
             font-size: 14px;
+            font-family: inherit;
+            line-height: 1.2;
         }
 
         button {
@@ -102,9 +110,9 @@
         }
 
         .finish {
-               background: #4f46e5;
-               color: white;
-           }
+            background: #4f46e5;
+            color: white;
+        }
 
         .error {
             background: #fee2e2;

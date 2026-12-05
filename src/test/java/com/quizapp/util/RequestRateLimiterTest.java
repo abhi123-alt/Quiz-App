@@ -14,9 +14,9 @@ public class RequestRateLimiterTest {
     }
 
     @Test
-    public void limitsRegistrationsPerIp() {
+    public void limitsRegistrationsPerIpAfterCampusThreshold() {
         String ip = "203.0.113.10";
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 120; i++) {
             assertTrue(RequestRateLimiter.allowRegistration(ip));
         }
         assertFalse(RequestRateLimiter.allowRegistration(ip));

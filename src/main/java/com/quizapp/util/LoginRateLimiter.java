@@ -10,6 +10,7 @@ public final class LoginRateLimiter {
     private static final int MAX_ATTEMPTS = 5;
     private static final long WINDOW_MS = 5 * 60_000L;
     private static final long LOCKOUT_MS = 60_000L;
+    private static final int PRUNE_THRESHOLD = 2000;
     private static final ConcurrentHashMap<String, AttemptRecord> ATTEMPTS = new ConcurrentHashMap<>();
 
     private LoginRateLimiter() {
@@ -49,6 +50,9 @@ public final class LoginRateLimiter {
     public static void recordFailure(String ip, String email) {
         String key = normalizeKey(ip, email);
         long now = System.currentTimeMillis();
+        if (ATTEMPTS.size() > PRUNE_THRESHOLD) {
+            ATTEMPTS.entrySet().removeIf(e -> now - e.getValue().windowStartMs > WINDOW_MS && e.getValue().lockedUntilMs <= now);
+        }
         AttemptRecord record = ATTEMPTS.computeIfAbsent(key, k -> {
             AttemptRecord r = new AttemptRecord();
             r.windowStartMs = now;

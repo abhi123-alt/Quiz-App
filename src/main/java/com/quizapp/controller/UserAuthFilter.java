@@ -24,6 +24,7 @@ import java.security.MessageDigest;
 @WebFilter(urlPatterns = {"/dashboard", "/quizzes", "/create-attempt", "/history", "/profile"})
 public class UserAuthFilter implements Filter {
 
+    private static final long SESSION_VERIFY_TTL_MS = 15_000L;
     private final UserDAO userDAO = new UserDAO();
 
     @Override
@@ -43,8 +44,26 @@ public class UserAuthFilter implements Filter {
         }
 
         int userId = (Integer) session.getAttribute("userId");
-        User currentUser = userDAO.getUserById(userId);
-        if (currentUser == null || !currentUser.isActive()) {
+        User currentUser = (User) session.getAttribute("user");
+        Object verifiedAtObj = session.getAttribute("userVerifiedAtMs");
+        long now = System.currentTimeMillis();
+        boolean isPost = "POST".equalsIgnoreCase(request.getMethod());
+        boolean cacheValid = currentUser != null
+                && currentUser.getUserId() == userId
+                && verifiedAtObj instanceof Long
+                && (now - (Long) verifiedAtObj) < SESSION_VERIFY_TTL_MS;
+
+        if (isPost || !cacheValid) {
+            currentUser = userDAO.getUserById(userId);
+            if (currentUser == null || !currentUser.isActive()) {
+                session.invalidate();
+                response.sendRedirect(request.getContextPath() + "/login");
+                return;
+            }
+            session.setAttribute("user", currentUser);
+            session.setAttribute("userName", currentUser.getName());
+            session.setAttribute("userVerifiedAtMs", now);
+        } else if (!currentUser.isActive()) {
             session.invalidate();
             response.sendRedirect(request.getContextPath() + "/login");
             return;
@@ -54,9 +73,6 @@ public class UserAuthFilter implements Filter {
             response.sendRedirect(request.getContextPath() + "/admin/dashboard");
             return;
         }
-
-        session.setAttribute("user", currentUser);
-        session.setAttribute("userName", currentUser.getName());
 
         String csrfToken = (String) session.getAttribute("csrfToken");
         if (csrfToken == null || csrfToken.isBlank()) {

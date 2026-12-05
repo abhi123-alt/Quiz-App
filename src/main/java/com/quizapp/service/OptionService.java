@@ -2,9 +2,11 @@ package com.quizapp.service;
 
 import com.quizapp.dao.OptionDAO;
 import com.quizapp.model.Option;
+import com.quizapp.util.QuizContentCache;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 
 public class OptionService {
     private final OptionDAO optionDAO;
@@ -25,6 +27,16 @@ public class OptionService {
     // GET OPTION BY ID
     public Option getOptionById(int option_id) {
         return optionDAO.getOptionById(option_id);
+    }
+
+    public Map<Integer, List<Option>> getOptionsGroupedByQuestionForQuiz(int quiz_id) {
+        return QuizContentCache.getOrLoadOptionsGroupedByQuestion(
+                quiz_id, () -> optionDAO.getOptionsGroupedByQuizId(quiz_id));
+    }
+
+    public Map<Integer, Option> getOptionsMapByQuizId(int quiz_id) {
+        return QuizContentCache.getOrLoadOptionMapForQuiz(
+                quiz_id, () -> optionDAO.getOptionsMapByQuizId(quiz_id));
     }
 
     // DELETE OPTIONS

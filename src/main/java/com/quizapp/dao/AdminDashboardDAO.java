@@ -19,6 +19,25 @@ import java.util.Set;
 
 public class AdminDashboardDAO {
 
+    public int[] getDashboardCounts() {
+        String sql = """
+                SELECT (SELECT COUNT(*) FROM quizzes),
+                       (SELECT COUNT(*) FROM questions),
+                       (SELECT COUNT(*) FROM quiz_attempt),
+                       (SELECT COUNT(*) FROM users)
+                """;
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return new int[]{rs.getInt(1), rs.getInt(2), rs.getInt(3), rs.getInt(4)};
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return new int[]{0, 0, 0, 0};
+    }
+
     public int getTotalQuizzes() {
         String sql = "SELECT COUNT(*) FROM quizzes";
         try (Connection connection = DBConnection.getConnection();

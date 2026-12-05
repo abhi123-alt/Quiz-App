@@ -21,7 +21,7 @@
             <div class="success-message"><c:out value="${sessionScope.success}"/></div>
             <c:remove var="success" scope="session"/>
         </c:if>
-        <form action="${pageContext.request.contextPath}/admin/login" method="post">
+        <form action="${pageContext.request.contextPath}/admin/login" method="post" autocomplete="off">
             <div style="position:absolute;left:-9999px;opacity:0;height:0;width:0;overflow:hidden;" aria-hidden="true">
                 <label for="website">Website</label>
                 <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
@@ -29,13 +29,13 @@
 
             <div class="input-group">
                 <label>Admin Email</label>
-                <input type="email" name="email" placeholder="Enter your admin email" maxlength="150" required>
+                <input type="email" name="email" value="<c:out value='${attemptedEmail}'/>" placeholder="Enter your admin email" maxlength="150" autocomplete="off" required>
             </div>
 
             <div class="input-group">
                 <label>Password</label>
                 <div class="password-box">
-                    <input type="password" id="password" name="password" placeholder="Enter your password" maxlength="72" required>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" maxlength="72" autocomplete="new-password" required>
                     <span class="toggle-password" onclick="togglePassword('password')">👁</span>
                 </div>
             </div>

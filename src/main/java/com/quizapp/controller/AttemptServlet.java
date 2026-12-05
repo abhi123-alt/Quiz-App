@@ -87,10 +87,11 @@ public class AttemptServlet extends HttpServlet {
         attempt.setTotal_questions(questions.size());
 
         // Create attempt in database
-        int attemptId =attemptService.createAttempt(attempt);
+        int attemptId = attemptService.createAttempt(attempt);
         if (attemptId > 0) {
-            // Save attempt ID for the quiz flow
-            session.setAttribute("attemptId",attemptId);
+            // Store per-quiz attempt ID so multiple quizzes can be open simultaneously
+            session.setAttribute("attemptId_" + quiz_id, attemptId);
+            session.setAttribute("attemptId", attemptId);
             // Continue to quiz
             response.sendRedirect(request.getContextPath() + "/quizzes?action=play&quiz_id=" + quiz_id);
         } else {

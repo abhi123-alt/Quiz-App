@@ -3,7 +3,7 @@
 <head>
     <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StudyTrack — Track Your Study. Achieve Your Goals.</title>
+    <title>StudyTrack — Test Your Knowledge. Achieve Your Goals.</title>
    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css">
 </head>
 <body>
@@ -37,7 +37,7 @@
                 Track Your Study.<br>
                 <span class="accent">Achieve</span> Your Goals.
             </h1>
-            <p>Plan your tasks, track study time, build good habits, and achieve your dreams with StudyTrack.</p>
+            <p>Attempt quizzes, track your scores, build good study habits, and achieve your goals with StudyTrack.</p>
             <div class="hero-ctas">
                <a href="${pageContext.request.contextPath}/register" class="btn btn-primary btn-lg">Get Started Free</a>
                 <button type="button" class="watch-demo" aria-label="Watch a demo video of StudyTrack">
