@@ -127,6 +127,13 @@ public class UserService {
         return userDAO.demoteSemiAdminToUser(adminId);
     }
 
+    public boolean setStandardUserActive(int userId, boolean active) {
+        if (userId <= 0) {
+            return false;
+        }
+        return userDAO.updateStandardUserActiveStatus(userId, active);
+    }
+
     public boolean updateProfile(int user_id, String name, String email, String password) {
         if (name == null || name.trim().isEmpty()
                 || email == null || email.trim().isEmpty()

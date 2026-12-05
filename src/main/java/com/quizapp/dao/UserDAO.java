@@ -157,6 +157,29 @@ public class UserDAO {
         return false;
     }
 
+    /**
+     * Soft-deletes (deactivates) or restores (activates) a standard user account
+     * while preserving their account record and quiz attempt history.
+     * Admin and Super Admin accounts are explicitly excluded.
+     */
+    public boolean updateStandardUserActiveStatus(int userId, boolean active) {
+        String sql = """
+                UPDATE users
+                SET is_active = ?
+                WHERE user_id = ?
+                  AND COALESCE(LOWER(TRIM(role)), 'user') NOT IN ('admin', 'super_admin')
+                """;
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setBoolean(1, active);
+            ps.setInt(2, userId);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     public boolean updateProfile(int user_id, String name, String email, String password) {
         String sql = """
                 UPDATE users

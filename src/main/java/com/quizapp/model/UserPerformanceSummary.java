@@ -12,6 +12,7 @@ public class UserPerformanceSummary {
     private double bestPercentage;
     private double averagePercentage;
     private int maxScore;
+    private boolean active = true;
 
     public int getUserId() {
         return userId;
@@ -75,5 +76,13 @@ public class UserPerformanceSummary {
 
     public void setMaxScore(int maxScore) {
         this.maxScore = maxScore;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

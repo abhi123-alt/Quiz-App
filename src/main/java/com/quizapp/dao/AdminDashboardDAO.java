@@ -117,6 +117,7 @@ public class AdminDashboardDAO {
                        u.name,
                        u.email,
                        u.role,
+                       u.is_active,
                        COUNT(qa.attempt_id) AS total_attempts,
                        COALESCE(MAX(CASE WHEN qa.total_questions > 0 THEN (qa.score * 100.0 / qa.total_questions) ELSE 0 END), 0) AS best_percentage,
                        COALESCE(ROUND(AVG(CASE WHEN qa.total_questions > 0 THEN (qa.score * 100.0 / qa.total_questions) ELSE 0 END), 2), 0) AS avg_percentage,
@@ -127,7 +128,7 @@ public class AdminDashboardDAO {
                 """
                 + (hasFilter ? " AND (LOWER(u.email) LIKE ? OR LOWER(u.name) LIKE ?) " : "")
                 + """
-                GROUP BY u.user_id, u.name, u.email, u.role
+                GROUP BY u.user_id, u.name, u.email, u.role, u.is_active
                 ORDER BY u.user_id ASC
                 """;
 
@@ -158,6 +159,7 @@ public class AdminDashboardDAO {
                        u.name,
                        u.email,
                        u.role,
+                       u.is_active,
                        COUNT(qa.attempt_id) AS total_attempts,
                        COALESCE(MAX(CASE WHEN qa.total_questions > 0 THEN (qa.score * 100.0 / qa.total_questions) ELSE 0 END), 0) AS best_percentage,
                        COALESCE(ROUND(AVG(CASE WHEN qa.total_questions > 0 THEN (qa.score * 100.0 / qa.total_questions) ELSE 0 END), 2), 0) AS avg_percentage,
@@ -166,7 +168,7 @@ public class AdminDashboardDAO {
                 LEFT JOIN quiz_attempt qa ON u.user_id = qa.user_id
                 WHERE u.user_id = ?
                   AND COALESCE(LOWER(TRIM(u.role)), '') NOT IN ('admin', 'super_admin')
-                GROUP BY u.user_id, u.name, u.email, u.role
+                GROUP BY u.user_id, u.name, u.email, u.role, u.is_active
                 """;
 
         try (Connection connection = DBConnection.getConnection();
@@ -399,6 +401,7 @@ public class AdminDashboardDAO {
         summary.setName(rs.getString("name"));
         summary.setEmail(rs.getString("email"));
         summary.setRole(rs.getString("role"));
+        summary.setActive(rs.getBoolean("is_active"));
         summary.setTotalAttempts(rs.getInt("total_attempts"));
         summary.setBestPercentage(rs.getDouble("best_percentage"));
         summary.setAveragePercentage(rs.getDouble("avg_percentage"));

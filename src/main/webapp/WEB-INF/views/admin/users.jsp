@@ -70,6 +70,20 @@
         .btn-primary:hover { background: #4338ca; }
         .btn-secondary { background: #e5e7eb; color: #374151; }
         .btn-secondary:hover { background: #d1d5db; }
+        .btn-danger { background: #fee2e2; color: #dc2626; }
+        .btn-danger:hover { background: #fecaca; }
+        .btn-restore { background: #dcfce7; color: #166534; }
+        .btn-restore:hover { background: #bbf7d0; }
+        .status-active { background: #dcfce7; color: #166534; }
+        .status-deleted { background: #fee2e2; color: #991b1b; }
+        .alert-success {
+            background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;
+            padding: 14px 16px; border-radius: 8px; margin-bottom: 18px;
+        }
+        .alert-error {
+            background: #fee2e2; color: #991b1b; border: 1px solid #fecaca;
+            padding: 14px 16px; border-radius: 8px; margin-bottom: 18px;
+        }
 
         .table-wrapper { width: 100%; overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; }
@@ -150,6 +164,15 @@
         </div>
     </div>
 
+    <c:if test="${not empty sessionScope.userError}">
+        <div class="alert-error"><c:out value="${sessionScope.userError}"/></div>
+        <c:remove var="userError" scope="session"/>
+    </c:if>
+    <c:if test="${not empty sessionScope.userSuccess}">
+        <div class="alert-success"><c:out value="${sessionScope.userSuccess}"/></div>
+        <c:remove var="userSuccess" scope="session"/>
+    </c:if>
+
     <div class="card">
         <form class="search-bar" method="get" action="${pageContext.request.contextPath}/admin/users">
             <input type="text" id="userSearchInput" name="search"
@@ -172,6 +195,7 @@
                             <th scope="col">Name</th>
                             <th scope="col">Gmail / Email</th>
                             <th scope="col">Role</th>
+                            <th scope="col">Status</th>
                             <th scope="col">Attempts</th>
                             <th scope="col">Best Score</th>
                             <th scope="col">Average Score</th>
@@ -199,6 +223,16 @@
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${u.active}">
+                                            <span class="badge status-active">Active</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span class="badge status-deleted">Deleted</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </td>
                                 <td>${u.totalAttempts}</td>
                                 <td>
                                     <span class="score-pill">
@@ -209,10 +243,38 @@
                                     <fmt:formatNumber value="${u.averagePercentage}" maxFractionDigits="1" minFractionDigits="1"/>%
                                 </td>
                                 <td>
-                                    <a href="${pageContext.request.contextPath}/admin/users?action=performance&user_id=${u.userId}"
-                                       class="btn btn-primary">
-                                        View Performance
-                                    </a>
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                                        <a href="${pageContext.request.contextPath}/admin/users?action=performance&user_id=${u.userId}"
+                                           class="btn btn-primary">
+                                            View Performance
+                                        </a>
+                                        <c:choose>
+                                            <c:when test="${u.active}">
+                                                <form method="post" action="${pageContext.request.contextPath}/admin/users" style="margin:0;">
+                                                    <input type="hidden" name="action" value="deactivate">
+                                                    <input type="hidden" name="user_id" value="${u.userId}">
+                                                    <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                    <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                                                    <button type="submit" class="btn btn-danger"
+                                                            onclick="return confirm('Mark this user as deleted (deactivated)? Their quiz history stays saved, and they cannot log in until restored.');">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <form method="post" action="${pageContext.request.contextPath}/admin/users" style="margin:0;">
+                                                    <input type="hidden" name="action" value="activate">
+                                                    <input type="hidden" name="user_id" value="${u.userId}">
+                                                    <input type="hidden" name="search" value="<c:out value='${search}'/>">
+                                                    <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                                                    <button type="submit" class="btn btn-restore"
+                                                            onclick="return confirm('Restore this user account so they can log in and take quizzes again?');">
+                                                        Restore
+                                                    </button>
+                                                </form>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </div>
                                 </td>
                             </tr>
                         </c:forEach>
