@@ -71,4 +71,9 @@ Pull requests are welcome. For major changes, please open an issue first to disc
 ### Semi admin Dashboard
 <img width="935" height="439" alt="image" src="https://github.com/user-attachments/assets/1a8bb315-30da-4362-beca-55f649cc3b39" />
 
+### quiz management view ###
+<img width="934" height="420" alt="image" src="https://github.com/user-attachments/assets/97190e6e-eb17-4242-9ad8-22ab83fbd1ca" />
+
+### result page ###
+<img width="918" height="375" alt="image" src="https://github.com/user-attachments/assets/56310ea5-86ab-490f-883f-2d6ef5fae243" />
 
