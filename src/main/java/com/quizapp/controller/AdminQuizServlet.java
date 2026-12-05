@@ -65,9 +65,9 @@ public class AdminQuizServlet extends HttpServlet {
             return;
         }
 
-        // DELETE
+        // DELETE (POST-only for CSRF protection)
         if (action.equals("delete")) {
-            deleteQuiz(request, response);
+            response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED, "Use POST to delete a quiz.");
             return;
         }
 
@@ -92,6 +92,12 @@ public class AdminQuizServlet extends HttpServlet {
         // UPDATE
         if ("update".equals(action)) {
             updateQuiz(request, response);
+            return;
+        }
+
+        // DELETE
+        if ("delete".equals(action)) {
+            deleteQuiz(request, response);
             return;
         }
 
@@ -125,16 +131,22 @@ public class AdminQuizServlet extends HttpServlet {
         String category = request.getParameter("category");
         String difficulty = request.getParameter("difficulty");
         String timeLimitParameter = request.getParameter("time_limit");
-        String createdByParameter = request.getParameter("created_by");
+
+        Object sessionUserId = request.getSession(false) != null
+                ? request.getSession(false).getAttribute("userId")
+                : null;
+        if (!(sessionUserId instanceof Integer)) {
+            response.sendRedirect(request.getContextPath() + "/admin/login");
+            return;
+        }
+        int created_by = (Integer) sessionUserId;
 
         // VALIDATION
         if (title == null || title.trim().isEmpty()
                 || category == null || category.trim().isEmpty()
                 || difficulty == null || difficulty.trim().isEmpty()
                 || timeLimitParameter == null
-                || timeLimitParameter.trim().isEmpty()
-                || createdByParameter == null
-                || createdByParameter.trim().isEmpty()) {
+                || timeLimitParameter.trim().isEmpty()) {
 
             request.setAttribute("error","Please fill all required fields.");
             showAddQuiz(request, response);
@@ -143,7 +155,6 @@ public class AdminQuizServlet extends HttpServlet {
 
         try {
             int time_limit =Integer.parseInt(timeLimitParameter.trim());
-            int created_by =Integer.parseInt(createdByParameter.trim());
             if (time_limit <= 0) {
                 request.setAttribute("error","Time limit must be greater than 0.");
                 showAddQuiz(request, response);

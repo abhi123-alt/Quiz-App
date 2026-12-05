@@ -104,7 +104,7 @@ public class AdminDashboardDAO {
                        COALESCE(MAX(qa.score), 0) AS max_score
                 FROM users u
                 LEFT JOIN quiz_attempt qa ON u.user_id = qa.user_id
-                WHERE COALESCE(LOWER(TRIM(u.role)), '') <> 'admin'
+                WHERE COALESCE(LOWER(TRIM(u.role)), '') NOT IN ('admin', 'super_admin')
                 """
                 + (hasFilter ? " AND (LOWER(u.email) LIKE ? OR LOWER(u.name) LIKE ?) " : "")
                 + """
@@ -146,7 +146,7 @@ public class AdminDashboardDAO {
                 FROM users u
                 LEFT JOIN quiz_attempt qa ON u.user_id = qa.user_id
                 WHERE u.user_id = ?
-                  AND COALESCE(LOWER(TRIM(u.role)), '') <> 'admin'
+                  AND COALESCE(LOWER(TRIM(u.role)), '') NOT IN ('admin', 'super_admin')
                 GROUP BY u.user_id, u.name, u.email, u.role
                 """;
 

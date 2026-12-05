@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -148,19 +149,19 @@
 <div class="container">
     <div class="card">
         <div class="header">
-            <h1>${quiz.title}</h1>
+            <h1><c:out value="${quiz.title}"/></h1>
             <p> Review the quiz information before starting. </p>
         </div>
 
         <div class="quiz-info">
             <div class="info-box">
                 <span>Category</span>
-                <strong> ${quiz.category} </strong>
+                <strong><c:out value="${quiz.category}"/></strong>
             </div>
 
             <div class="info-box">
                 <span>Difficulty</span>
-                <strong> ${quiz.difficulty} </strong>
+                <strong><c:out value="${quiz.difficulty}"/></strong>
             </div>
 
             <div class="info-box">
@@ -172,7 +173,7 @@
 
         <div class="description">
             <strong>Description</strong>
-            <p> ${quiz.description} </p>
+            <p><c:out value="${quiz.description}"/></p>
         </div>
 
         <div class="warning">
@@ -192,6 +193,7 @@
 
         <form method="post" action="${pageContext.request.contextPath}/create-attempt">
             <input type="hidden" name="quiz_id" value="${quiz.quiz_id}">
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
             <div class="actions">
                 <a href="${pageContext.request.contextPath}/dashboard" class="btn btn-secondary">
                     Cancel

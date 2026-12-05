@@ -63,9 +63,9 @@
                                     varStatus="status">
                                 <tr>
                                     <td>${status.count}</td>
-                                    <td class="quiz-title"> ${item.title}</td>
-                                    <td> <span class="category">${item.category}</span></td>
-                                    <td><span class="difficulty">${item.difficulty}</span></td>
+                                    <td class="quiz-title"><c:out value="${item.title}"/></td>
+                                    <td><span class="category"><c:out value="${item.category}"/></span></td>
+                                    <td><span class="difficulty"><c:out value="${item.difficulty}"/></span></td>
                                     <td class="score">${item.score}/${item.total_questions}</td>
                                     <td><strong>${String.format("%.1f", item.percentage)}%</strong></td>
                                     <td> <fmt:formatDate value="${item.started_at}" pattern="dd-MM-yyyy"/> </td>

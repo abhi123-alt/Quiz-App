@@ -79,15 +79,16 @@
 <body>
 <div class="container">
     <div class="header">
-        <h1>${quiz.title}</h1>
+        <h1><c:out value="${quiz.title}"/></h1>
         <p>
-            ${quiz.description}
+            <c:out value="${quiz.description}"/>
         </p>
     </div>
 
    <form method="post" action="${pageContext.request.contextPath}/quizzes">
        <input type="hidden" name="action" value="submit">
        <input type="hidden" name="quiz_id" value="${quiz.quiz_id}">
+       <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
        <c:forEach var="question" items="${questions}" varStatus="status">
            <div class="question-card">
 
@@ -96,7 +97,7 @@
                </div>
 
                <div class="question-text">
-                   ${question.question_text}
+                   <c:out value="${question.question_text}"/>
                </div>
 
                <c:forEach var="option" items="${question.options}">
@@ -105,7 +106,7 @@
                               name="question_${question.question_id}"
                               value="${option.option_id}"
                               required>
-                       ${option.option_text}
+                       <c:out value="${option.option_text}"/>
                    </label>
                </c:forEach>
            </div>

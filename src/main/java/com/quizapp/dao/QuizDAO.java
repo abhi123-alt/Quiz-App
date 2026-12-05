@@ -114,14 +114,14 @@ public class QuizDAO {
 
         String sql =
                 "INSERT INTO quizzes " +
-                        "(title, description, category, difficulty, time_limit, created_by) " +
-                        "VALUES (?, ?, ?, ?, ?, ?)";
+                        "(title, description, category, difficulty, time_limit, created_by, created_at) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)";
 
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement =
                      connection.prepareStatement(
                              sql,
-                             Statement.RETURN_GENERATED_KEYS
+                             new String[]{"quiz_id"}
                      )) {
 
             statement.setString(1, quiz.getTitle());
@@ -149,19 +149,6 @@ public class QuizDAO {
         return false;
     }
     // DELETE QUIZ
-//    public boolean deleteQuiz(int quiz_id) {
-//        String sql ="DELETE FROM quizzes WHERE quiz_id = ?";
-//        try (Connection connection = DBConnection.getConnection();
-//             PreparedStatement statement = connection.prepareStatement(sql)) {
-//            statement.setInt(1, quiz_id);
-//            return statement.executeUpdate() > 0;
-//        } catch (SQLException e) {
-//            e.printStackTrace();
-//        }
-//
-//        return false;
-//    }
-
     public boolean deleteQuiz(int quiz_id) {
 
         String sql = """

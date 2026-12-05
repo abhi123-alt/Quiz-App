@@ -6,10 +6,10 @@ import com.quizapp.model.HistoryItem;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+
 public class AttemptDAO {
-    private final Connection connection;
     public AttemptDAO() throws SQLException {
-        connection = DBConnection.getConnection();
+        // Connections are acquired per operation to avoid stale serverless connections.
     }
 
     // 1. CREATE NEW ATTEMPT
@@ -19,7 +19,8 @@ public class AttemptDAO {
                 (user_id, quiz_id, score, total_questions, started_at)
                 VALUES (?, ?, ?, ?, ?)
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql,Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql, new String[]{"attempt_id"})) {
             ps.setInt(1, attempt.getUser_id());
             ps.setInt(2, attempt.getQuiz_id());
             ps.setInt(3, attempt.getScore());
@@ -54,7 +55,8 @@ public class AttemptDAO {
                 FROM quiz_attempt
                 WHERE attempt_id = ?
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, attempt_id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -82,7 +84,8 @@ public class AttemptDAO {
                 WHERE user_id = ?
                 ORDER BY started_at DESC
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, user_id);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -98,7 +101,7 @@ public class AttemptDAO {
     }
 
     // 4. GET ATTEMPTS OF A PARTICULAR QUIZ BY USER
-    public List<Attempt> getAttemptsByUserAndQuiz(int user_id,int quiz_id) {
+    public List<Attempt> getAttemptsByUserAndQuiz(int user_id, int quiz_id) {
         List<Attempt> attempts = new ArrayList<>();
         String sql = """
                 SELECT attempt_id,
@@ -113,7 +116,8 @@ public class AttemptDAO {
                   AND quiz_id = ?
                 ORDER BY started_at DESC
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, user_id);
             ps.setInt(2, quiz_id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -128,7 +132,7 @@ public class AttemptDAO {
     }
 
     // 5. COMPLETE ATTEMPT
-    public boolean completeAttempt(int attempt_id,int score) {
+    public boolean completeAttempt(int attempt_id, int score) {
         String sql = """
                 UPDATE quiz_attempt
                 SET score = ?,
@@ -136,7 +140,8 @@ public class AttemptDAO {
                 WHERE attempt_id = ?
                 """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, score);
             ps.setInt(2, attempt_id);
             return ps.executeUpdate() > 0;
@@ -147,7 +152,7 @@ public class AttemptDAO {
     }
 
     // 6. UPDATE SCORE AND TOTAL QUESTIONS
-    public boolean updateScore(int attempt_id,int score,int total_questions) {
+    public boolean updateScore(int attempt_id, int score, int total_questions) {
         String sql = """
                 UPDATE quiz_attempt
                 SET score = ?,
@@ -155,7 +160,8 @@ public class AttemptDAO {
                     completed_at = CURRENT_TIMESTAMP
                 WHERE attempt_id = ?
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, score);
             ps.setInt(2, total_questions);
             ps.setInt(3, attempt_id);
@@ -171,10 +177,12 @@ public class AttemptDAO {
         String sql = """
             UPDATE quiz_attempt
             SET score = ?,
-                total_questions = ?
+                total_questions = ?,
+                completed_at = COALESCE(completed_at, CURRENT_TIMESTAMP)
             WHERE attempt_id = ?
             """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, attempt.getScore());
             ps.setInt(2, attempt.getTotal_questions());
             ps.setInt(3, attempt.getAttempt_id());
@@ -193,7 +201,8 @@ public class AttemptDAO {
                 WHERE user_id = ?
                 """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, user_id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -224,7 +233,8 @@ public class AttemptDAO {
                 WHERE user_id = ?
                 """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, user_id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -257,11 +267,12 @@ public class AttemptDAO {
                 FROM quiz_attempt
                 WHERE user_id = ?
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, user_id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    return rs.getInt(1);
+                    return rs.getDouble(1);
                 }
             }
         } catch (SQLException e) {
@@ -271,13 +282,8 @@ public class AttemptDAO {
     }
 
     // 10. GET LATEST ATTEMPTS
-    public List<Attempt> getRecentAttempts(int user_id,int limit) {
+    public List<Attempt> getRecentAttempts(int user_id, int limit) {
         List<Attempt> attempts = new ArrayList<>();
-        /*
-         * LIMIT cannot safely be passed as ? in every MySQL/JDBC
-         * configuration, so we validate it before putting it
-         * into the SQL.
-         */
         if (limit <= 0) {
             limit = 5;
         }
@@ -295,7 +301,8 @@ public class AttemptDAO {
                 LIMIT ?
                 """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, user_id);
             ps.setInt(2, limit);
             try (ResultSet rs = ps.executeQuery()) {
@@ -315,7 +322,8 @@ public class AttemptDAO {
                 DELETE FROM quiz_attempt
                 WHERE attempt_id = ?
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, attempt_id);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -358,12 +366,13 @@ public class AttemptDAO {
             ORDER BY qa.started_at DESC
             """;
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, user_id);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     HistoryItem item = new HistoryItem();
-                    item.setAttempt_id( rs.getInt("attempt_id"));
+                    item.setAttempt_id(rs.getInt("attempt_id"));
                     item.setQuiz_id(rs.getInt("quiz_id"));
                     item.setTitle(rs.getString("title"));
                     item.setCategory(rs.getString("category"));
@@ -384,22 +393,38 @@ public class AttemptDAO {
     }
 
     public boolean deleteAttemptsByQuizId(int quiz_id) {
-        String sql = """
+        String deleteAnswersSql = """
+        DELETE FROM attempt_answers
+        WHERE attempt_id IN (SELECT attempt_id FROM quiz_attempt WHERE quiz_id = ?)
+        """;
+        String deleteAttemptsSql = """
         DELETE FROM quiz_attempt
         WHERE quiz_id = ?
         """;
-        try (Connection connection = DBConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, quiz_id);
-            int rows = ps.executeUpdate();
-
-            return true;
-
+        try (Connection connection = DBConnection.getConnection()) {
+            boolean originalAutoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            try {
+                try (PreparedStatement psAnswers = connection.prepareStatement(deleteAnswersSql)) {
+                    psAnswers.setInt(1, quiz_id);
+                    psAnswers.executeUpdate();
+                }
+                try (PreparedStatement psAttempts = connection.prepareStatement(deleteAttemptsSql)) {
+                    psAttempts.setInt(1, quiz_id);
+                    psAttempts.executeUpdate();
+                }
+                connection.commit();
+                return true;
+            } catch (SQLException e) {
+                connection.rollback();
+                e.printStackTrace();
+            } finally {
+                connection.setAutoCommit(originalAutoCommit);
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
 
         return false;
     }
-
 }

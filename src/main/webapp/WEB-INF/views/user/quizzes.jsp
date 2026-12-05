@@ -80,11 +80,11 @@
             <c:when test="${not empty quizzes}">
                 <c:forEach var="quiz" items="${quizzes}">
                     <div class="quiz-card">
-                        <h2>${quiz.title}</h2>
-                        <p class="quiz-description">${quiz.description}</p>
+                        <h2><c:out value="${quiz.title}"/></h2>
+                        <p class="quiz-description"><c:out value="${quiz.description}"/></p>
                         <div class="quiz-info">
-                            <span class="badge">Category: ${quiz.category}</span>
-                            <span class="badge">Difficulty: ${quiz.difficulty}</span>
+                            <span class="badge">Category: <c:out value="${quiz.category}"/></span>
+                            <span class="badge">Difficulty: <c:out value="${quiz.difficulty}"/></span>
                             <span class="badge">${quiz.time_limit} minutes</span>
                         </div>
 

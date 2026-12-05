@@ -36,6 +36,16 @@ function showSection(id) {
     }
 }
 
+function validateForm() {
+    const password = document.getElementById("password");
+    const confirmPassword = document.getElementById("confirmPassword");
+    if (password && confirmPassword && password.value !== confirmPassword.value) {
+        alert("Passwords do not match.");
+        return false;
+    }
+    return true;
+}
+
 // Run after the page loads
 document.addEventListener("DOMContentLoaded", function() {
     console.log("StudyTrack JavaScript loaded successfully!");

@@ -29,6 +29,10 @@ public class DashboardServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request,HttpServletResponse response) throws ServletException, IOException {
+        response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+        response.setHeader("Pragma", "no-cache");
+        response.setDateHeader("Expires", 0);
+
         // Get existing session
         HttpSession session = request.getSession(false);
 
@@ -38,19 +42,22 @@ public class DashboardServlet extends HttpServlet {
             return;
         }
 
-        // CHECK USER ROLE
-        String role = (String) session.getAttribute("role");
-        // ADMIN DASHBOARD
-        if ("Admin".equalsIgnoreCase(role)) {
-            response.sendRedirect(request.getContextPath() +"/admin/dashboard");
-            return;
-        }
-
         // STUDENT DASHBOARD
         int userId = (Integer) session.getAttribute("userId");
 
         // Fetch user from database
         User user = userService.getUserById(userId);
+        if (user == null) {
+            session.invalidate();
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+
+        // ADMIN DASHBOARD
+        if (user.isAnyAdmin()) {
+            response.sendRedirect(request.getContextPath() + "/admin/dashboard");
+            return;
+        }
 
         // GET DASHBOARD DATA
         int totalAttempts = attemptService.getTotalAttemptsByUserId(userId);

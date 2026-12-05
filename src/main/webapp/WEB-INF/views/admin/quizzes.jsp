@@ -276,23 +276,23 @@
                                 <!-- ================= ID ================= -->
                                 <td> ${quiz.quiz_id}</td>
                                 <!-- ================= TITLE ================= -->
-                                <td> <div class="quiz-title"> ${quiz.title}</div>
+                                <td> <div class="quiz-title"><c:out value="${quiz.title}"/></div>
                                     <c:if test="${not empty quiz.description}">
                                         <div class="description">
-                                            ${quiz.description}
+                                            <c:out value="${quiz.description}"/>
                                         </div>
                                     </c:if>
                                 </td>
                                 <!--================= CATEGORY ================= -->
                                 <td>
                                     <span class="badge category">
-                                        ${quiz.category}
+                                        <c:out value="${quiz.category}"/>
                                     </span>
                                 </td>
                                 <!-- ================= DIFFICULTY ================= -->
                                 <td>
                                     <span class="badge difficulty">
-                                        ${quiz.difficulty}
+                                        <c:out value="${quiz.difficulty}"/>
                                     </span>
                                 </td>
                                 <!-- ================= TIME ================= -->
@@ -309,14 +309,24 @@
                                     <div class="actions">
                                         <!-- QUESTIONS -->
                                         <a href="${pageContext.request.contextPath}/admin/questions?action=list&quiz_id=${quiz.quiz_id}" class="action btn-question">
+                                            Questions
+                                        </a>
+
+                                        <!-- EDIT QUIZ -->
+                                        <a href="${pageContext.request.contextPath}/admin/quizzes?action=edit&quiz_id=${quiz.quiz_id}" class="action btn-edit">
                                             Edit
                                         </a>
 
                                         <!-- DELETE -->
-                                        <a href="${pageContext.request.contextPath}/admin/quizzes?action=delete&quiz_id=${quiz.quiz_id}" class="action btn-delete"
-                                                onclick="return confirm('Are you sure you want to delete this quiz?');">
-                                            Delete
-                                        </a>
+                                        <form method="post" action="${pageContext.request.contextPath}/admin/quizzes" style="display:inline;">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="quiz_id" value="${quiz.quiz_id}">
+                                            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                                            <button type="submit" class="action btn-delete" style="border:none;cursor:pointer;"
+                                                    onclick="return confirm('Are you sure you want to delete this quiz?');">
+                                                Delete
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

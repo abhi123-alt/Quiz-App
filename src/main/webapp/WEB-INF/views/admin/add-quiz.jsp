@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -148,15 +149,11 @@
             <p> Enter the quiz information below. </p>
         </div>
 
-        <%
-            String error = (String) request.getAttribute("error");
-        %>
-
-        <% if (error != null) { %>
+        <c:if test="${not empty error}">
             <div class="error">
-                <%= error %>
+                <c:out value="${error}"/>
             </div>
-        <% } %>
+        </c:if>
 
         <!-- =================================================
              FORM
@@ -165,6 +162,7 @@
         <form method="post" action="${pageContext.request.contextPath}/admin/quizzes">
             <!-- ACTION -->
             <input type="hidden" name="action" value="add">
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
 
             <div class="field">
                 <label for="title">
@@ -210,15 +208,12 @@
                         Time Limit (minutes)
                         <span class="required">*</span>
                     </label>
-                    <input type="number" id="time_limit" name="time_limit" value="${param.time_limit}" placeholder="e.g. 30" min="1" max="300" required>
+                    <input type="number" id="time_limit" name="time_limit" value="<c:out value='${param.time_limit}'/>" placeholder="e.g. 30" min="1" max="300" required>
                 </div>
 
                 <div class="field">
-                    <label for="created_by">
-                        Created By
-                        <span class="required">*</span>
-                    </label>
-                    <input type="number" id="created_by" name="created_by" value="${param.created_by}" placeholder="User ID" min="1" required>
+                    <label>Created By</label>
+                    <input type="text" value="<c:out value='${user.name}'/>" readonly style="background:#f3f4f6;">
                 </div>
             </div>
 

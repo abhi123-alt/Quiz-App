@@ -68,12 +68,6 @@ public class QuizServlet extends HttpServlet {
             return;
         }
 
-        // DELETE QUIZ
-        if ("delete".equals(action)) {
-            deleteQuiz(request, response);
-            return;
-        }
-
         // UNKNOWN ACTION
         response.sendError(HttpServletResponse.SC_NOT_FOUND);
     }
@@ -236,6 +230,14 @@ public class QuizServlet extends HttpServlet {
         }
 
         int attemptId = (Integer) attemptObject;
+        Attempt existingAttempt = attemptService.getAttemptById(attemptId);
+        if (existingAttempt == null
+                || existingAttempt.getUser_id() != userId
+                || existingAttempt.getQuiz_id() != quiz_id
+                || existingAttempt.getCompleted_at() != null) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Invalid or already submitted quiz attempt");
+            return;
+        }
 
         // GET QUESTIONS
         List<Question> questions = questionService.getQuestionsByQuizId(quiz_id);
@@ -244,7 +246,7 @@ public class QuizServlet extends HttpServlet {
             return;
         }
 
-        // CALCULATE SCORE
+        // CALCULATE SCORE (verify selected option belongs to the current question)
         int correctAnswers = 0;
         for (Question question : questions) {
             String parameterName = "question_" + question.getQuestion_id();
@@ -259,8 +261,10 @@ public class QuizServlet extends HttpServlet {
                 continue;
             }
 
-            Option selectedOptionObject = optionService.getOptionById( selectedOptionId);
-            if (selectedOptionObject != null && selectedOptionObject.isIs_correct()) {
+            Option selectedOptionObject = optionService.getOptionById(selectedOptionId);
+            if (selectedOptionObject != null
+                    && selectedOptionObject.getQuestion_id() == question.getQuestion_id()
+                    && selectedOptionObject.isIs_correct()) {
                 correctAnswers++;
             }
         }
@@ -278,6 +282,7 @@ public class QuizServlet extends HttpServlet {
             response.sendError( HttpServletResponse.SC_INTERNAL_SERVER_ERROR,"Unable to save quiz result");
             return;
         }
+        session.removeAttribute("attemptId");
 
         // CALCULATE WRONG ANSWERS
         int wrongAnswers = totalQuestions - correctAnswers;
@@ -305,74 +310,5 @@ public class QuizServlet extends HttpServlet {
 
         // FORWARD TO RESULT PAGE
         request.getRequestDispatcher("/WEB-INF/views/user/result.jsp").forward(request, response);
-    }
-
-    private void deleteQuiz(HttpServletRequest request,HttpServletResponse response)throws ServletException, IOException {
-        String quiz_id_parameter = request.getParameter("quiz_id");
-        if (quiz_id_parameter == null || quiz_id_parameter.trim().isEmpty()) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST,"quiz_id is required");
-            return;
-        }
-        int quiz_id;
-
-        try {
-            quiz_id = Integer.parseInt(quiz_id_parameter.trim());
-        } catch (NumberFormatException e) {
-            response.sendError( HttpServletResponse.SC_BAD_REQUEST, "Invalid quiz_id");
-            return;
-        }
-
-
-        System.out.println("DELETE QUIZ REQUEST");
-        System.out.println("Quiz ID = " + quiz_id);
-
-        // Check quiz exists
-        Quiz quiz = quizService.getQuizById(quiz_id);
-        if (quiz == null) {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND,"Quiz not found");
-            return;
-        }
-
-        try {
-
-            // GET ALL QUESTIONS OF THIS QUIZ
-            List<Question> questions = questionService.getQuestionsByQuizId(quiz_id);
-
-            System.out.println(
-                    "Questions found = " +
-                            (questions == null ? 0 : questions.size())
-            );
-
-
-            // DELETE OPTIONS AND QUESTIONS
-            if (questions != null) {
-                for (Question question : questions) {
-                    int question_id = question.getQuestion_id();
-                    // DELETE OPTIONS FIRST
-                    optionService.deleteOptionsByQuestionId(question_id);
-                    // THEN DELETE QUESTION
-                    questionService.deleteQuestion(question_id);
-                }
-            }
-
-            // DELETE QUIZ
-            boolean deleted = quizService.deleteQuiz(quiz_id);
-
-            System.out.println(
-                    "Quiz deleted = " + deleted
-            );
-
-            if (!deleted) {
-                response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,"Quiz could not be deleted" );
-                return;
-            }
-
-            // BACK TO QUIZ LIST
-            response.sendRedirect(request.getContextPath() + "/admin/quizzes?action=list");
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR,"Error while deleting quiz");
-        }
     }
 }

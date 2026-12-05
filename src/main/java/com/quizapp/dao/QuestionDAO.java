@@ -69,7 +69,7 @@ public class QuestionDAO {
             VALUES (?, ?)
             """;
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement ps =connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement ps = connection.prepareStatement(sql, new String[]{"question_id"})) {
             ps.setInt(1, question.getQuiz_id());
             ps.setString(2,question.getQuestion_text());
             int affectedRows = ps.executeUpdate();
@@ -108,12 +108,33 @@ public class QuestionDAO {
 
     // DELETE QUESTION
     public boolean deleteQuestion(int question_id) {
-        String sql = "DELETE FROM questions " +
-                        "WHERE question_id = ?";
-        try (Connection connection =DBConnection.getConnection();
-             PreparedStatement statement =connection.prepareStatement(sql)) {
-            statement.setInt(1, question_id);
-            return statement.executeUpdate() > 0;
+        String deleteAnswersSql = "DELETE FROM attempt_answers WHERE question_id = ?";
+        String deleteOptionsSql = "DELETE FROM options WHERE question_id = ?";
+        String deleteQuestionSql = "DELETE FROM questions WHERE question_id = ?";
+        try (Connection connection = DBConnection.getConnection()) {
+            boolean originalAutoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            try {
+                try (PreparedStatement ps1 = connection.prepareStatement(deleteAnswersSql)) {
+                    ps1.setInt(1, question_id);
+                    ps1.executeUpdate();
+                }
+                try (PreparedStatement ps2 = connection.prepareStatement(deleteOptionsSql)) {
+                    ps2.setInt(1, question_id);
+                    ps2.executeUpdate();
+                }
+                try (PreparedStatement ps3 = connection.prepareStatement(deleteQuestionSql)) {
+                    ps3.setInt(1, question_id);
+                    int rows = ps3.executeUpdate();
+                    connection.commit();
+                    return rows > 0;
+                }
+            } catch (SQLException e) {
+                connection.rollback();
+                e.printStackTrace();
+            } finally {
+                connection.setAutoCommit(originalAutoCommit);
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }

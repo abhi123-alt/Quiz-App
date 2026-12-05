@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -331,21 +332,31 @@
         Dashboard
     </a>
 
-    <a href="${pageContext.request.contextPath}/admin/quizzes?action=list" class="nav-link">
-        Manage Quizzes
-    </a>
+    <c:if test="${user.superAdmin || user.canManageQuizzes}">
+        <a href="${pageContext.request.contextPath}/admin/quizzes?action=list" class="nav-link">
+            Manage Quizzes
+        </a>
 
-    <a href="${pageContext.request.contextPath}/admin/quizzes?action=add" class="nav-link">
-        Create Quiz
-    </a>
+        <a href="${pageContext.request.contextPath}/admin/quizzes?action=add" class="nav-link">
+            Create Quiz
+        </a>
+    </c:if>
 
-    <a href="${pageContext.request.contextPath}/admin/users" class="nav-link">
-        Users
-    </a>
+    <c:if test="${user.superAdmin || user.canViewResults}">
+        <a href="${pageContext.request.contextPath}/admin/users" class="nav-link">
+            Users
+        </a>
 
-    <a href="${pageContext.request.contextPath}/admin/quiz-results" class="nav-link">
-        Quiz Max Results
-    </a>
+        <a href="${pageContext.request.contextPath}/admin/quiz-results" class="nav-link">
+            Quiz Max Results
+        </a>
+    </c:if>
+
+    <c:if test="${user.superAdmin}">
+        <a href="${pageContext.request.contextPath}/admin/admins" class="nav-link">
+            Manage Admins
+        </a>
+    </c:if>
 
     <div class="nav-title" style="margin-top:25px;">
         Account
@@ -371,9 +382,16 @@
         </div>
 
         <div class="admin-name">
-            ${user.name}
+            <c:out value="${user.name}"/> &bull; <strong><c:out value="${user.roleDisplayName}"/></strong>
+            <c:if test="${not empty user.department}"> (<c:out value="${user.department}"/>)</c:if>
         </div>
     </div>
+
+    <c:if test="${not empty param.denied}">
+        <div style="background:#fee2e2;color:#991b1b;padding:14px 16px;border-radius:8px;margin-bottom:20px;">
+            Access denied: your current admin permissions do not allow that section. Contact a Super Admin.
+        </div>
+    </c:if>
 
     <!-- =====================================================
          STATISTICS
@@ -553,6 +571,12 @@
             <a href="${pageContext.request.contextPath}/admin/quiz-results" class="quick-action">
                 Quiz Max Results
             </a>
+
+            <c:if test="${user.superAdmin}">
+                <a href="${pageContext.request.contextPath}/admin/admins" class="quick-action">
+                    Manage Admins
+                </a>
+            </c:if>
 
             <a href="${pageContext.request.contextPath}/logout" class="quick-action">
                 Logout

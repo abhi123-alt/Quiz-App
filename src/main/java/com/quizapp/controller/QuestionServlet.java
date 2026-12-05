@@ -48,9 +48,9 @@ public class QuestionServlet extends HttpServlet {
             return;
         }
 
-        // DELETE QUESTION
+        // DELETE QUESTION (POST-only for CSRF protection)
         if (action.equals("delete")) {
-            deleteQuestion(request, response);
+            response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED, "Use POST to delete a question.");
             return;
         }
 
@@ -69,6 +69,11 @@ public class QuestionServlet extends HttpServlet {
 
         if ("update".equals(action)) {
             updateQuestion(request, response);
+            return;
+        }
+
+        if ("delete".equals(action)) {
+            deleteQuestion(request, response);
             return;
         }
 

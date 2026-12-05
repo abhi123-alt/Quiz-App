@@ -112,10 +112,15 @@
     <div class="logo">Online<span>Quiz</span></div>
     <div class="nav-title">Administration</div>
     <a href="${pageContext.request.contextPath}/admin/dashboard" class="nav-link">Dashboard</a>
-    <a href="${pageContext.request.contextPath}/admin/quizzes?action=list" class="nav-link">Manage Quizzes</a>
-    <a href="${pageContext.request.contextPath}/admin/quizzes?action=add" class="nav-link">Create Quiz</a>
+    <c:if test="${user.superAdmin || user.canManageQuizzes}">
+        <a href="${pageContext.request.contextPath}/admin/quizzes?action=list" class="nav-link">Manage Quizzes</a>
+        <a href="${pageContext.request.contextPath}/admin/quizzes?action=add" class="nav-link">Create Quiz</a>
+    </c:if>
     <a href="${pageContext.request.contextPath}/admin/users" class="nav-link active">Users</a>
     <a href="${pageContext.request.contextPath}/admin/quiz-results" class="nav-link">Quiz Max Results</a>
+    <c:if test="${user.superAdmin}">
+        <a href="${pageContext.request.contextPath}/admin/admins" class="nav-link">Manage Admins</a>
+    </c:if>
     <div class="nav-title" style="margin-top:25px;">Account</div>
     <a href="${pageContext.request.contextPath}/logout" class="nav-link">Logout</a>
 </div>

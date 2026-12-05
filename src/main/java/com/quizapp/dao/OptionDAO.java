@@ -9,10 +9,8 @@ import java.util.List;
 
 public class OptionDAO {
 
-    private final Connection connection;
-
     public OptionDAO() throws SQLException {
-        connection = DBConnection.getConnection();
+        // Connections are acquired per operation to avoid stale serverless connections.
     }
 
     // ADD OPTION
@@ -22,7 +20,8 @@ public class OptionDAO {
                 (question_id, option_text, is_correct)
                 VALUES (?, ?, ?)
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, option.getQuestion_id());
             ps.setString(2, option.getOption_text());
             ps.setBoolean(3, option.isIs_correct());
@@ -46,7 +45,8 @@ public class OptionDAO {
                 WHERE question_id = ?
                 ORDER BY option_id
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, question_id);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -75,7 +75,8 @@ public class OptionDAO {
                 FROM options
                 WHERE option_id = ?
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, option_id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -97,37 +98,29 @@ public class OptionDAO {
 
     // DELETE OPTIONS OF A QUESTION
     public boolean deleteOptionsByQuestionId(int question_id) {
-        String sql = """
+        String deleteAnswersSql = """
+                DELETE FROM attempt_answers
+                WHERE question_id = ?
+                   OR selected_option_id IN (SELECT option_id FROM options WHERE question_id = ?)
+                """;
+        String deleteOptionsSql = """
                 DELETE FROM options
                 WHERE question_id = ?
                 """;
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
-            ps.setInt(1, question_id);
-             ps.executeUpdate();
-             return true;
+        try (Connection connection = DBConnection.getConnection()) {
+            try (PreparedStatement psAnswers = connection.prepareStatement(deleteAnswersSql)) {
+                psAnswers.setInt(1, question_id);
+                psAnswers.setInt(2, question_id);
+                psAnswers.executeUpdate();
+            }
+            try (PreparedStatement ps = connection.prepareStatement(deleteOptionsSql)) {
+                ps.setInt(1, question_id);
+                ps.executeUpdate();
+                return true;
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return false;
     }
-
-
-//    public boolean deleteOptionsByQuizId(int quiz_id) {
-//        String sql = """
-//        DELETE o
-//        FROM options o
-//        INNER JOIN questions q
-//            ON o.question_id = q.question_id
-//        WHERE q.quiz_id = ?
-//        """;
-//        try (Connection connection = DBConnection.getConnection();
-//             PreparedStatement ps = connection.prepareStatement(sql)) {
-//            ps.setInt(1, quiz_id);
-//            ps.executeUpdate();
-//            return true;
-//        } catch (SQLException e) {
-//            e.printStackTrace();
-//        }
-//        return false;
-//    }
 }

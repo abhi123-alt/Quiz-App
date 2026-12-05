@@ -59,13 +59,13 @@
             <div class="profile-mini">
                 <div class="avatar">
                     <c:choose>
-                        <c:when test="${not empty sessionScope.user.name}">${sessionScope.user.name.substring(0,1)}</c:when>
+                        <c:when test="${not empty sessionScope.user.name}"><c:out value="${sessionScope.user.name.substring(0,1)}"/></c:when>
                         <c:otherwise>U</c:otherwise>
                     </c:choose>
                 </div>
                 <div class="profile-name">
                     <a href="${pageContext.request.contextPath}/profile">
-                        <strong>${sessionScope.user.name}</strong>
+                        <strong><c:out value="${sessionScope.user.name}"/></strong>
                     </a>
                     <small>User</small>
                 </div>
@@ -76,7 +76,7 @@
         <section class="welcome">
             <div class="welcome-text">
                 <span class="welcome-label">Welcome back 👋</span>
-                <h2>${sessionScope.user.name}</h2>
+                <h2><c:out value="${sessionScope.user.name}"/></h2>
                 <p>Ready to challenge yourself today?
                     Choose a quiz and test your knowledge.
                 </p>
@@ -158,8 +158,8 @@
                                     <div class="quiz-left">
                                         <div class="quiz-icon">📝</div>
                                         <div>
-                                            <h3>${quiz.title}</h3>
-                                            <p>${quiz.description}</p>
+                                            <h3><c:out value="${quiz.title}"/></h3>
+                                            <p><c:out value="${quiz.description}"/></p>
                                         </div>
                                     </div>
 
@@ -193,22 +193,22 @@
 
                 <div class="results-list">
                     <c:choose>
-                        <c:when test="${not empty recentAttempts}">
-                            <c:forEach var="attempt" items="${recentAttempts}">
+                        <c:when test="${not empty recentHistory}">
+                            <c:forEach var="attempt" items="${recentHistory}">
                                 <div class="result-row">
                                     <div class="result-icon">✓</div>
                                     <div class="result-info">
-                                        <h3>${attempt.quizTitle}</h3>
-                                        <p>${attempt.attemptDate}</p>
+                                        <h3><c:out value="${attempt.title}"/></h3>
+                                        <p>${attempt.started_at}</p>
                                     </div>
-                                    <div class="result-score">${attempt.score}%</div>
+                                    <div class="result-score">${attempt.score} / ${attempt.total_questions}</div>
                                 </div>
                             </c:forEach>
                         </c:when>
                         <c:otherwise>
                             <div class="empty">
                                 <div>📊</div>
-                                <a href="${pageContext.request.contextPath}/quizzes?action=view&quiz_id=${quiz.quiz_id}" class="small-btn">
+                                <a href="${pageContext.request.contextPath}/quizzes" class="small-btn">
                                     Take your first quiz
                                 </a>
                             </div>
@@ -254,6 +254,6 @@
         </section>
     </main>
 </div>
-<script src="${pageContext.request.contextPath}/js/user-dashboard.js"></script>
+<script src="${pageContext.request.contextPath}/js/dashboard.js"></script>
 </body>
 </html>

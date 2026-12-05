@@ -273,43 +273,35 @@ public class ProfileServlet extends HttpServlet {
          * keep the old password.
          */
 
-        if (password == null ||
-                password.trim().isEmpty()) {
-
-            password =
-                    existingUser.getPassword();
+        if (password == null || password.trim().isEmpty()) {
+            password = existingUser.getPassword();
+        } else if (password.length() < 6) {
+            request.setAttribute("error", "New password must be at least 6 characters.");
+            showEditProfile(request, response, user_id);
+            return;
         }
 
-
-        /*
-         * Do NOT allow normal users
-         * to change their role.
-         *
-         * Keep the role from database.
-         */
-
-        boolean updated =
-                userService.updateProfile(
-                        user_id,
-                        name.trim(),
-                        email.trim(),
-                        password
-                );
-
+        boolean updated = userService.updateProfile(
+                user_id,
+                name.trim(),
+                email.trim(),
+                password
+        );
 
         if (updated) {
-
-            response.sendRedirect(
-                    request.getContextPath()
-                            + "/profile"
-            );
-
+            User refreshed = userService.getUserById(user_id);
+            HttpSession session = request.getSession(false);
+            if (refreshed != null && session != null) {
+                session.setAttribute("user", refreshed);
+                session.setAttribute("userName", refreshed.getName());
+            }
+            response.sendRedirect(request.getContextPath() + "/profile");
             return;
         }
 
         request.setAttribute(
                 "error",
-                "Unable to update profile."
+                "Unable to update profile (email may already be in use)."
         );
 
         showEditProfile(

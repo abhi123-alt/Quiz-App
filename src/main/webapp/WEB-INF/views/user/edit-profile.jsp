@@ -122,18 +122,19 @@
         <!-- ERROR -->
         <c:if test="${not empty error}">
             <div class="error">
-                ${error}
+                <c:out value="${error}"/>
             </div>
         </c:if>
         <!-- SUCCESS -->
         <c:if test="${not empty success}">
             <div class="success">
-                ${success}
+                <c:out value="${success}"/>
             </div>
         </c:if>
         <form method="post"
               action="${pageContext.request.contextPath}/profile">
             <input type="hidden" name="action" value="update">
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
 
             <!-- NAME -->
             <div class="field">
@@ -144,7 +145,7 @@
                         type="text"
                         id="name"
                         name="name"
-                        value="${user.name}"
+                        value="<c:out value='${user.name}'/>"
                         required
                         maxlength="256">
             </div>
@@ -158,7 +159,7 @@
                         type="email"
                         id="email"
                         name="email"
-                        value="${user.email}"
+                        value="<c:out value='${user.email}'/>"
                         required
                         maxlength="150">
             </div>

@@ -139,18 +139,23 @@
                             Question ${status.index + 1}
                         </div>
                         <div class="question-text">
-                            ${question.question_text}
+                            <c:out value="${question.question_text}"/>
                         </div>
                         <div class="actions">
                             <a href="${pageContext.request.contextPath}/admin/questions?action=edit&question_id=${question.question_id}" class="action edit">
                                 Edit
                             </a>
 
-                            <a href="${pageContext.request.contextPath}/admin/questions?action=delete&question_id=${question.question_id}&quiz_id=${question.quiz_id}"
-                               class="action delete"
-                               onclick="return confirm('Delete this question and its options?');">
-                                Delete
-                            </a>
+                            <form method="post" action="${pageContext.request.contextPath}/admin/questions" style="display:inline;">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="question_id" value="${question.question_id}">
+                                <input type="hidden" name="quiz_id" value="${question.quiz_id}">
+                                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
+                                <button type="submit" class="action delete" style="border:none;cursor:pointer;"
+                                        onclick="return confirm('Delete this question and its options?');">
+                                    Delete
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </c:forEach>

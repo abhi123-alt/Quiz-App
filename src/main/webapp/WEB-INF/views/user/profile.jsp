@@ -201,12 +201,15 @@
         <div class="profile-header">
 
             <div class="avatar">
-                ${user.name.substring(0,1).toUpperCase()}
+                <c:choose>
+                    <c:when test="${not empty user.name}"><c:out value="${user.name.substring(0,1).toUpperCase()}"/></c:when>
+                    <c:otherwise>U</c:otherwise>
+                </c:choose>
             </div>
 
-            <h1>${user.name}</h1>
+            <h1><c:out value="${user.name}"/></h1>
 
-            <p>${user.email}</p>
+            <p><c:out value="${user.email}"/></p>
 
         </div>
 
@@ -245,7 +248,7 @@
                     </span>
 
                     <div class="info-value">
-                        ${user.name}
+                        <c:out value="${user.name}"/>
                     </div>
 
                 </div>
@@ -260,7 +263,7 @@
                     </span>
 
                     <div class="info-value">
-                        ${user.email}
+                        <c:out value="${user.email}"/>
                     </div>
 
                 </div>

@@ -1,7 +1,11 @@
 package com.quizapp.controller;
 
 import com.quizapp.model.Attempt;
+import com.quizapp.model.Question;
+import com.quizapp.model.Quiz;
 import com.quizapp.service.AttemptService;
+import com.quizapp.service.QuestionService;
+import com.quizapp.service.QuizService;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -15,10 +19,15 @@ import java.io.IOException;
 public class AttemptServlet extends HttpServlet {
 
     private AttemptService attemptService;
+    private QuizService quizService;
+    private QuestionService questionService;
+
     @Override
     public void init() throws ServletException {
         try {
             attemptService = new AttemptService();
+            quizService = new QuizService();
+            questionService = new QuestionService();
         } catch (Exception e) {
             throw new ServletException( "Failed to initialize AttemptService", e );
         }
@@ -56,6 +65,17 @@ public class AttemptServlet extends HttpServlet {
             return;
         }
 
+        Quiz quiz = quizService.getQuizById(quiz_id);
+        if (quiz == null) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND, "Quiz not found");
+            return;
+        }
+        java.util.List<Question> questions = questionService.getQuestionsByQuizId(quiz_id);
+        if (questions == null || questions.isEmpty()) {
+            response.sendRedirect(request.getContextPath() + "/quizzes?action=play&quiz_id=" + quiz_id);
+            return;
+        }
+
         // Create new Attempt
         Attempt attempt = new Attempt();
 
@@ -64,7 +84,7 @@ public class AttemptServlet extends HttpServlet {
 
         // Initial values
         attempt.setScore(0);
-        attempt.setTotal_questions(0);
+        attempt.setTotal_questions(questions.size());
 
         // Create attempt in database
         int attemptId =attemptService.createAttempt(attempt);

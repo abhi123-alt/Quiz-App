@@ -134,6 +134,9 @@
             <input type="hidden"
                    name="action"
                    value="update">
+            <input type="hidden"
+                   name="csrfToken"
+                   value="${sessionScope.csrfToken}">
 
             <input type="hidden"
                    name="question_id"

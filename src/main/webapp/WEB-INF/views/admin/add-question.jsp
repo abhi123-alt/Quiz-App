@@ -1,4 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -122,15 +123,15 @@
             Add a question to Quiz ID:
             <strong>${quiz_id}</strong>
         </p>
-        <% String error = (String) request.getAttribute("error"); %>
-        <% if (error != null) { %>
+        <c:if test="${not empty error}">
             <div class="error">
-                <%= error %>
+                <c:out value="${error}"/>
             </div>
-        <% } %>
+        </c:if>
         <form method="post" action="${pageContext.request.contextPath}/admin/questions">
             <input type="hidden" name="action" value="add">
             <input type="hidden" name="quiz_id" value="${quiz_id}">
+            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
             <div class="field">
                 <label for="question_text"> Question </label>
                 <textarea id="question_text" name="question_text" placeholder="Enter your question..." required></textarea>

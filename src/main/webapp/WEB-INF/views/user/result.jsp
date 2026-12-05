@@ -177,10 +177,10 @@
              QUIZ INFORMATION
         ====================================================== -->
         <div class="quiz-title">
-            <h2> ${quiz.title} </h2>
-            <p> ${quiz.category}
+            <h2><c:out value="${quiz.title}"/></h2>
+            <p><c:out value="${quiz.category}"/>
                 <c:if test="${not empty quiz.difficulty}">
-                    • ${quiz.difficulty}
+                    • <c:out value="${quiz.difficulty}"/>
                 </c:if>
             </p>
         </div>
